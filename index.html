@@ -1,0 +1,3210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ЖКХ-Трекер — Парк Апрель</title>
+
+  <!-- PWA мета-теги и иконки для iOS/Android -->
+  <meta name="theme-color" content="#F7F5F0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ЖКХ-Трекер" />
+  <link rel="apple-touch-icon" id="apple-touch-icon" />
+  <link rel="manifest" id="pwa-manifest" href="./manifest.json" />
+
+  <!-- Ранний скрипт PWA: генерация PNG-иконок, динамический Blob-манифест и перехват beforeinstallprompt до загрузки DOM -->
+  <script>
+    window.__deferredInstallPrompt = null;
+
+    // 1. Максимально ранний перехват системного приглашения к установке PWA
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__deferredInstallPrompt = e;
+      var btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', function () {
+      window.__deferredInstallPrompt = null;
+      var btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.classList.add('hidden');
+      if (typeof window.showToast === 'function') {
+        window.showToast('Приложение установлено на главный экран!', '📲');
+      }
+    });
+
+    // 2. Генерация растровых PNG-иконок через <canvas> и сборка Blob-манифеста с абсолютными URL
+    (function initDynamicPWAManifest() {
+      function renderPngIcon(size, maskable) {
+        var canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        var ctx = canvas.getContext('2d');
+
+        // Безопасная зона 10% со всех сторон для maskable-иконки
+        var pad = maskable ? Math.round(size * 0.10) : 0;
+        var inner = size - pad * 2;
+        var radius = maskable ? 0 : Math.round(size * 0.22);
+
+        // Фон (для maskable заливаем весь холст, чтобы не было белых углов при обрезке)
+        ctx.fillStyle = '#3D9970';
+        if (maskable) {
+          ctx.fillRect(0, 0, size, size);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(radius, 0);
+          ctx.lineTo(size - radius, 0);
+          ctx.quadraticCurveTo(size, 0, size, radius);
+          ctx.lineTo(size, size - radius);
+          ctx.quadraticCurveTo(size, size, size - radius, size);
+          ctx.lineTo(radius, size);
+          ctx.quadraticCurveTo(0, size, 0, size - radius);
+          ctx.lineTo(0, radius);
+          ctx.quadraticCurveTo(0, 0, radius, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Логотип домика внутри безопасной области
+        var cx = size / 2;
+        var topY = pad + inner * 0.21;
+        var roofHalfW = inner * 0.30;
+        var roofBaseY = pad + inner * 0.45;
+        var wallHalfW = inner * 0.21;
+        var bottomY = pad + inner * 0.79;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(cx, topY);
+        ctx.lineTo(cx - roofHalfW, roofBaseY);
+        ctx.lineTo(cx - wallHalfW, roofBaseY);
+        ctx.lineTo(cx - wallHalfW, bottomY);
+        ctx.lineTo(cx + wallHalfW, bottomY);
+        ctx.lineTo(cx + wallHalfW, roofBaseY);
+        ctx.lineTo(cx + roofHalfW, roofBaseY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Дверь / вырез внутри домика
+        var doorW = inner * 0.14;
+        var doorH = inner * 0.19;
+        ctx.fillStyle = '#3D9970';
+        ctx.fillRect(cx - doorW / 2, bottomY - doorH, doorW, doorH);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      try {
+        var icon192 = renderPngIcon(192, false);
+        var icon512 = renderPngIcon(512, false);
+        var icon512Mask = renderPngIcon(512, true);
+
+        var appleIcon = document.getElementById('apple-touch-icon');
+        if (appleIcon) appleIcon.setAttribute('href', icon192);
+
+        var startUrl = new URL('./index.html', window.location.href).href;
+        var scopeUrl = new URL('./', window.location.href).href;
+
+        var dynamicManifest = {
+          id: scopeUrl,
+          name: 'ЖКХ-Трекер — Парк Апрель',
+          short_name: 'ЖКХ-Трекер',
+          description: 'Учёт квитанций ЖКХ, газа, интернета, связи, подписок и кэшбэка',
+          start_url: startUrl,
+          scope: scopeUrl,
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#F7F5F0',
+          theme_color: '#F7F5F0',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: icon512Mask, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          ]
+        };
+
+        var blob = new Blob([JSON.stringify(dynamicManifest)], { type: 'application/manifest+json' });
+        var manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink) {
+          manifestLink.setAttribute('href', URL.createObjectURL(blob));
+        }
+      } catch (err) {
+        console.warn('Dynamic PWA manifest fallback to static manifest.json:', err);
+      }
+    })();
+  </script>
+
+  <!-- Шрифт Inter и Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- PDF.js для локального парсинга квитанций без отправки в сеть -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Chart.js для интерактивной аналитики -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#F7F5F0',
+            mint: {
+              50: '#F1F8F5',
+              100: '#DFF1E8',
+              200: '#BCE3D1',
+              500: '#3D9970',
+              600: '#2E7D5A',
+            },
+            lavender: {
+              50: '#F3F2FA',
+              100: '#E5E3F5',
+              500: '#6C63B5',
+              600: '#554C9E',
+            },
+            coral: {
+              50: '#FFF4F0',
+              100: '#FFE3D8',
+              500: '#E06D53',
+              600: '#C8553B',
+            },
+            ink: {
+              800: '#2B303A',
+              600: '#525B6C',
+              400: '#8C95A6',
+            }
+          },
+          boxShadow: {
+            soft: '0 8px 24px -4px rgba(43, 48, 58, 0.05), 0 2px 6px -1px rgba(43, 48, 58, 0.03)',
+            nav: '0 -6px 24px rgba(43, 48, 58, 0.06)',
+          },
+          borderRadius: {
+            card: '20px',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      touch-action: manipulation;
+    }
+    body {
+      background-color: #F7F5F0;
+      color: #2B303A;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    /* Плавный скроллбар для мобильных */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5D2C8;
+      border-radius: 999px;
+    }
+    .safe-top {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+    }
+    .safe-bottom {
+      padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 76px);
+    }
+    .nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 8px);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.24s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col items-center">
+
+  <!-- Уведомление-тост (вместо запрещенного alert) -->
+  <div id="toast-box" style="top: calc(env(safe-area-inset-top, 0px) + 14px);" class="fixed left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-4 w-[92%] max-w-md">
+    <div id="toast-content" class="bg-ink-800 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center gap-3">
+      <span id="toast-icon" class="text-base">✨</span>
+      <span id="toast-text" class="flex-1 leading-snug">Готово</span>
+    </div>
+  </div>
+
+  <!-- Основной контейнер мобильного приложения -->
+  <div class="w-full max-w-lg min-h-screen flex flex-col relative">
+
+    <!-- Верхняя шапка с безопасным отступом и кнопкой прямой установки PWA -->
+    <header class="px-4 safe-top pb-3 flex items-center justify-between gap-2 sticky top-0 z-20 bg-cream/90 backdrop-blur-md">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-mint-500 shrink-0"></span>
+          <h1 class="text-lg font-bold tracking-tight text-ink-800 truncate">ЖКХ-Трекер</h1>
+        </div>
+        <p class="text-xs text-ink-600 mt-0.5 truncate">ПК «Парк Апрель» · д. 20, кв. 4 (80,53 м²)</p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="pwa-install-btn" onclick="triggerPWAInstall()" class="hidden bg-mint-500 hover:bg-mint-600 active:scale-95 transition text-white text-xs font-bold px-3 py-2 rounded-2xl shadow-soft flex items-center gap-1">
+          <span>📲</span>
+          <span>Установить</span>
+        </button>
+        <div id="header-badge" class="bg-white px-3 py-1.5 rounded-2xl shadow-soft text-right border border-black/[0.03]">
+          <div class="text-[10px] uppercase tracking-wider text-ink-400 font-semibold">Л/С 120040</div>
+          <div id="header-unpaid-summary" class="text-xs font-semibold text-mint-600">Всё оплачено</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Контентная область вкладок -->
+    <main id="app-content" class="flex-1 px-4 pt-1 safe-bottom">
+      <!-- Динамически рендерится текущая вкладка -->
+    </main>
+
+    <!-- Модальное окно детальной квитанции и оплаты -->
+    <div id="detail-modal" class="fixed inset-0 z-40 hidden bg-ink-800/40 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div id="detail-sheet" class="bg-cream w-full max-w-lg max-h-[92vh] rounded-t-[28px] sm:rounded-[28px] shadow-2xl flex flex-col overflow-hidden animate-in">
+        <!-- Содержимое модального окна -->
+      </div>
+    </div>
+
+    <!-- Нижняя панель навигации -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white/95 backdrop-blur-md border-t border-black/[0.05] shadow-nav z-30 nav-safe">
+      <div class="grid grid-cols-4 px-2 pt-2 pb-1">
+        <button onclick="switchTab('bills')" data-tab="bills" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-colors text-mint-600">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Квитанции</span>
+        </button>
+
+        <button onclick="switchTab('add')" data-tab="add" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-colors text-ink-400">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="text-[11px] font-medium">Добавить</span>
+        </button>
+
+        <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-colors text-ink-400">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+          </svg>
+          <span class="text-[11px] font-medium">Динамика</span>
+        </button>
+
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-colors text-ink-400">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="text-[11px] font-medium">Настройки</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. РЕГИСТРАЦИЯ SERVICE WORKER, PDF.JS И УСТАНОВКА PWA
+     * =========================================================================
+     */
+    (function setupLibrariesAndSW() {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function (err) {
+            console.warn('ServiceWorker registration failed:', err);
+          });
+        });
+      }
+    })();
+
+    async function triggerPWAInstall() {
+      const promptEvent = window.__deferredInstallPrompt;
+      if (!promptEvent) {
+        showToast('Откройте меню браузера и выберите «На экран Домой»', '📲');
+        return;
+      }
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        const btn = document.getElementById('pwa-install-btn');
+        if (btn) btn.classList.add('hidden');
+      }
+      window.__deferredInstallPrompt = null;
+    }
+
+    const STORAGE_KEY = 'jkh_park_aprel_v3';
+    const AREA_SQM = 80.53;
+    const MONTHS_RU = [
+      'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+      'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+    ];
+
+    const DEFAULT_CARDS = [
+      'Газпромбанк (•• 0367 МИР)',
+      'Озон Банк (•• 8200)',
+      'Т-Банк',
+      'Альфа-Банк',
+      'ВТБ',
+      'ОТП Банк',
+      'Сбербанк'
+    ];
+
+    const DEFAULT_SUBSCRIPTIONS = [
+      { id: 'sub-1', name: 'Кинопоиск / Яндекс Плюс', amount: 399, card: 'Т-Банк', active: true },
+      { id: 'sub-2', name: 'Wink / Иви / ТВ-пакет', amount: 299, card: 'Озон Банк (•• 8200)', active: true }
+    ];
+
+    // Предзагруженные данные из 4 ЕПД за 2026 год
+    const INITIAL_BILLS = [
+      {
+        id: '2026-08',
+        year: 2026,
+        month: 8,
+        invoiceNumber: '05-009-0771-004-0826',
+        dueDate: '2026-09-15',
+        meters: {
+          hvs: { prev: 153, curr: 164, volume: 11 },
+          eeDay: { prev: 7017, curr: 7308, volume: 291 },
+          eeNight: { prev: 2588, curr: 2701, volume: 113 }
+        },
+        services: {
+          sewage: { name: 'Водоотведение', unit: 'м³', volume: 11, tariff: 39.32, sum: 432.52 },
+          tko: { name: 'Вывоз ТКО', unit: 'м²', volume: 80.53, tariff: 6.50, sum: 523.48 },
+          hvs: { name: 'Холодное водоснабжение', unit: 'м³', volume: 11, tariff: 42.01, sum: 462.11 },
+          maintenance: { name: 'Содержание и ремонт', unit: 'м²', volume: 80.53, tariff: 85.00, sum: 6845.05 },
+          eeDay: { name: 'Электроэнергия День', unit: 'кВт·ч', volume: 291, tariff: 8.84, sum: 2572.44 },
+          eeNight: { name: 'Электроэнергия Ночь', unit: 'кВт·ч', volume: 113, tariff: 8.84, sum: 998.92 }
+        },
+        total: 11834.52,
+        payment: {
+          paid: true,
+          date: '2026-08-12',
+          card: '',
+          feeMode: 'none',
+          feePercent: 0,
+          feeAmount: 0,
+          chargedTotal: 11834.52,
+          hasCashback: false,
+          cashbackPercent: 6,
+          cashbackFromTotal: true,
+          cashbackAmount: 0,
+          netBenefit: 0,
+          comment: 'Оплачено 12.08.26 (справочно из квитанции)'
+        }
+      },
+      {
+        id: '2026-09',
+        year: 2026,
+        month: 9,
+        invoiceNumber: '05-009-0771-004-0926',
+        dueDate: '2026-10-15',
+        meters: {
+          hvs: { prev: 164, curr: 171, volume: 7 },
+          eeDay: { prev: 7308, curr: 7550, volume: 242 },
+          eeNight: { prev: 2701, curr: 2789, volume: 88 }
+        },
+        services: {
+          sewage: { name: 'Водоотведение', unit: 'м³', volume: 7, tariff: 39.32, sum: 275.24 },
+          tko: { name: 'Вывоз ТКО', unit: 'м²', volume: 80.53, tariff: 6.33, sum: 509.42 },
+          hvs: { name: 'Холодное водоснабжение', unit: 'м³', volume: 7, tariff: 42.01, sum: 294.07 },
+          maintenance: { name: 'Содержание и ремонт', unit: 'м²', volume: 80.53, tariff: 85.00, sum: 6845.05 },
+          eeDay: { name: 'Электроэнергия День', unit: 'кВт·ч', volume: 242, tariff: 9.15, sum: 2214.30 },
+          eeNight: { name: 'Электроэнергия Ночь', unit: 'кВт·ч', volume: 88, tariff: 9.15, sum: 805.20 }
+        },
+        total: 10943.28,
+        payment: {
+          paid: true,
+          date: '2026-09-21',
+          card: '',
+          feeMode: 'none',
+          feePercent: 0,
+          feeAmount: 0,
+          chargedTotal: 10943.28,
+          hasCashback: false,
+          cashbackPercent: 6,
+          cashbackFromTotal: true,
+          cashbackAmount: 0,
+          netBenefit: 0,
+          comment: 'Оплачено 21.09.26 (справочно из квитанции)'
+        }
+      },
+      {
+        id: '2026-10',
+        year: 2026,
+        month: 10,
+        invoiceNumber: '05-009-0771-004-1026',
+        dueDate: '2026-11-15',
+        meters: {
+          hvs: { prev: 171, curr: 178, volume: 7 },
+          eeDay: { prev: 7550, curr: 7793, volume: 243 },
+          eeNight: { prev: 2789, curr: 2886, volume: 97 }
+        },
+        services: {
+          sewage: { name: 'Водоотведение', unit: 'м³', volume: 7, tariff: 47.93, sum: 335.51 },
+          tko: { name: 'Вывоз ТКО', unit: 'м²', volume: 80.53, tariff: 7.08, sum: 570.25 },
+          hvs: { name: 'Холодное водоснабжение', unit: 'м³', volume: 7, tariff: 47.78, sum: 334.46 },
+          maintenance: { name: 'Содержание и ремонт', unit: 'м²', volume: 80.53, tariff: 85.00, sum: 6845.05 },
+          eeDay: { name: 'Электроэнергия День', unit: 'кВт·ч', volume: 243, tariff: 9.85, sum: 2393.55 },
+          eeNight: { name: 'Электроэнергия Ночь', unit: 'кВт·ч', volume: 97, tariff: 9.85, sum: 955.45 }
+        },
+        total: 11434.27,
+        payment: {
+          paid: true,
+          date: '2026-10-21',
+          card: '',
+          feeMode: 'none',
+          feePercent: 0,
+          feeAmount: 0,
+          chargedTotal: 11434.27,
+          hasCashback: false,
+          cashbackPercent: 6,
+          cashbackFromTotal: true,
+          cashbackAmount: 0,
+          netBenefit: 0,
+          comment: 'Оплачено 21.10.26 (справочно из квитанции)'
+        }
+      },
+      {
+        id: '2026-11',
+        year: 2026,
+        month: 11,
+        invoiceNumber: '05-009-0771-004-1126',
+        dueDate: '2026-12-15',
+        meters: {
+          hvs: { prev: 178, curr: 185, volume: 7 },
+          eeDay: { prev: 7793, curr: 8111, volume: 318 },
+          eeNight: { prev: 2886, curr: 3000, volume: 114 }
+        },
+        services: {
+          sewage: { name: 'Водоотведение', unit: 'м³', volume: 7, tariff: 47.93, sum: 335.51 },
+          tko: { name: 'Вывоз ТКО', unit: 'м²', volume: 80.53, tariff: 7.44, sum: 598.96 },
+          hvs: { name: 'Холодное водоснабжение', unit: 'м³', volume: 7, tariff: 47.78, sum: 334.46 },
+          maintenance: { name: 'Содержание и ремонт', unit: 'м²', volume: 80.53, tariff: 85.00, sum: 6845.05 },
+          eeDay: { name: 'Электроэнергия День', unit: 'кВт·ч', volume: 318, tariff: 10.84, sum: 3447.12 },
+          eeNight: { name: 'Электроэнергия Ночь', unit: 'кВт·ч', volume: 114, tariff: 10.84, sum: 1235.76 }
+        },
+        total: 12796.86,
+        payment: {
+          paid: false,
+          date: '',
+          card: 'Газпромбанк (•• 0367 МИР)',
+          feeMode: 'app',
+          feePercent: 1.4,
+          feeAmount: 179.16,
+          chargedTotal: 12976.02,
+          hasCashback: true,
+          cashbackPercent: 6,
+          cashbackFromTotal: true,
+          cashbackAmount: 778.56,
+          netBenefit: 599.40,
+          comment: ''
+        }
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. УПРАВЛЕНИЕ СОСТОЯНИЕМ, РАСЧЁТ ВЫГОДЫ И LOCALSTORAGE
+     * =========================================================================
+     */
+    let appState = {
+      bills: [],
+      cards: [],
+      gasEntries: [],       // Показания и оплаты за газ по месяцам
+      internetTopups: [],   // Пополнения интернета (произвольное число раз в месяц)
+      mobileTopups: [],     // Пополнения сотовой связи
+      subscriptions: [],    // Список регулярных ТВ-подписок
+      subPayments: [],      // Фактические списания подписок по месяцам
+      gasTariff: 8.15,      // Текущий тариф за 1 м³ газа (можно менять)
+      currentTab: 'bills',
+      selectedChartFilter: 'grand_total',
+      selectedBenefitYear: 'all',
+      selectedMonthFilter: '2026-11',
+      editingBillId: null
+    };
+
+    let activeChart = null;
+
+    /**
+     * Единый калькулятор комиссии, кэшбэка и чистой выгоды для квитанции
+     */
+    function calculatePaymentEconomics(baseBillTotal, paymentObj = {}) {
+      const base = Number(baseBillTotal) || 0;
+      const feePercent = paymentObj.feePercent !== undefined ? Number(paymentObj.feePercent) : 1.4;
+      // Лицензионное вознаграждение (или скидка СБП -0.4%)
+      const feeAmount = paymentObj.customFeeAmount !== undefined && paymentObj.customFeeAmount !== null && paymentObj.feeMode === 'custom_sum'
+        ? Number(paymentObj.customFeeAmount)
+        : +((base * feePercent) / 100).toFixed(2);
+
+      const chargedTotal = +(base + feeAmount).toFixed(2);
+      const hasCashback = Boolean(paymentObj.hasCashback);
+      const cashbackPercent = hasCashback ? (Number(paymentObj.cashbackPercent) || 0) : 0;
+      const cashbackFromTotal = paymentObj.cashbackFromTotal !== false;
+      const cbBase = cashbackFromTotal ? chargedTotal : base;
+      const cashbackAmount = hasCashback ? +((cbBase * cashbackPercent) / 100).toFixed(2) : 0;
+
+      // Чистая выгода = полученный кэшбэк минус уплаченная комиссия (если скидка СБП, feeAmount отрицательный -> выгода увеличивается)
+      const netBenefit = +(cashbackAmount - feeAmount).toFixed(2);
+
+      return {
+        feePercent,
+        feeAmount,
+        chargedTotal,
+        hasCashback,
+        cashbackPercent,
+        cashbackFromTotal,
+        cashbackAmount,
+        netBenefit
+      };
+    }
+
+    function normalizeBillPayment(bill) {
+      if (!bill.payment) {
+        bill.payment = { paid: false, date: '', card: '', comment: '' };
+      }
+      if (bill.payment.feePercent === undefined) {
+        bill.payment.feeMode = bill.payment.paid ? 'none' : 'app';
+        bill.payment.feePercent = bill.payment.paid ? 0 : 1.4;
+      }
+      const eco = calculatePaymentEconomics(bill.total, bill.payment);
+      bill.payment = { ...bill.payment, ...eco };
+      return bill;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('jkh_park_aprel_v2') || localStorage.getItem('jkh_park_aprel_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.bills = Array.isArray(parsed.bills) && parsed.bills.length ? parsed.bills : structuredClone(INITIAL_BILLS);
+          appState.cards = Array.isArray(parsed.cards) && parsed.cards.length ? parsed.cards : [...DEFAULT_CARDS];
+          appState.gasEntries = Array.isArray(parsed.gasEntries) ? parsed.gasEntries : [];
+          appState.internetTopups = Array.isArray(parsed.internetTopups) ? parsed.internetTopups : [];
+          appState.mobileTopups = Array.isArray(parsed.mobileTopups) ? parsed.mobileTopups : [];
+          appState.subscriptions = Array.isArray(parsed.subscriptions) ? parsed.subscriptions : structuredClone(DEFAULT_SUBSCRIPTIONS);
+          appState.subPayments = Array.isArray(parsed.subPayments) ? parsed.subPayments : [];
+          appState.gasTariff = parsed.gasTariff !== undefined ? Number(parsed.gasTariff) : 8.15;
+        } else {
+          appState.bills = structuredClone(INITIAL_BILLS);
+          appState.cards = [...DEFAULT_CARDS];
+          appState.gasEntries = [];
+          appState.internetTopups = [];
+          appState.mobileTopups = [];
+          appState.subscriptions = structuredClone(DEFAULT_SUBSCRIPTIONS);
+          appState.subPayments = [];
+          appState.gasTariff = 8.15;
+        }
+        appState.bills.forEach(normalizeBillPayment);
+        saveState();
+      } catch (err) {
+        console.error('Ошибка чтения localStorage:', err);
+        appState.bills = structuredClone(INITIAL_BILLS);
+        appState.cards = [...DEFAULT_CARDS];
+        appState.subscriptions = structuredClone(DEFAULT_SUBSCRIPTIONS);
+      }
+      sortBills();
+    }
+
+    function saveState() {
+      try {
+        sortBills();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          bills: appState.bills,
+          cards: appState.cards,
+          gasEntries: appState.gasEntries,
+          internetTopups: appState.internetTopups,
+          mobileTopups: appState.mobileTopups,
+          subscriptions: appState.subscriptions,
+          subPayments: appState.subPayments,
+          gasTariff: appState.gasTariff
+        }));
+        updateHeaderStatus();
+      } catch (err) {
+        showToast('Не удалось сохранить данные в память браузера', '⚠️');
+      }
+    }
+
+    /**
+     * Подсчёт всех расходов и кэшбэка за конкретный месяц (ЕПД + Газ + Интернет + Связь + ТВ-подписки)
+     */
+    function getMonthExpensesBreakdown(monthId) {
+      const bill = appState.bills.find(b => b.id === monthId);
+      const epdSum = bill ? Number(bill.total || 0) : 0;
+      const epdCashback = (bill && bill.payment?.paid) ? (Number(bill.payment?.cashbackAmount) || 0) : 0;
+      const epdFee = (bill && bill.payment?.paid) ? (Number(bill.payment?.feeAmount) || 0) : 0;
+
+      const gas = appState.gasEntries.find(g => g.monthId === monthId);
+      const gasSum = gas ? Number(gas.sum || 0) : 0;
+      const gasCashback = (gas && gas.paid && gas.hasCashback) ? (Number(gas.cashbackAmount) || 0) : 0;
+
+      const inetList = appState.internetTopups.filter(i => i.monthId === monthId);
+      const inetSum = inetList.reduce((s, item) => s + Number(item.amount || 0), 0);
+      const inetCashback = inetList.reduce((s, item) => s + (item.hasCashback ? (Number(item.cashbackAmount) || 0) : 0), 0);
+
+      const mobileList = appState.mobileTopups.filter(m => m.monthId === monthId);
+      const mobileSum = mobileList.reduce((s, item) => s + Number(item.amount || 0), 0);
+      const mobileCashback = mobileList.reduce((s, item) => s + (item.hasCashback ? (Number(item.cashbackAmount) || 0) : 0), 0);
+
+      const subsList = appState.subPayments.filter(s => s.monthId === monthId);
+      const subsSum = subsList.reduce((s, item) => s + Number(item.amount || 0), 0);
+      const subsCashback = subsList.reduce((s, item) => s + (item.hasCashback ? (Number(item.cashbackAmount) || 0) : 0), 0);
+
+      const grandTotal = +(epdSum + gasSum + inetSum + mobileSum + subsSum).toFixed(2);
+      const totalCashback = +(epdCashback + gasCashback + inetCashback + mobileCashback + subsCashback).toFixed(2);
+      const netBenefit = +(totalCashback - epdFee).toFixed(2);
+
+      return {
+        epdSum, gasSum, gas, inetSum, inetList, mobileSum, mobileList,
+        subsSum, subsList, grandTotal, totalCashback, epdFee, netBenefit
+      };
+    }
+
+    /**
+     * Общий подсчёт кэшбэка, комиссий и чистой выгоды по всем категориям
+     */
+    function getTotalBenefitStats(yearFilter = 'all') {
+      const matchYear = (mId) => yearFilter === 'all' || String(mId).startsWith(String(yearFilter));
+
+      const paidBills = appState.bills.filter(b => b.payment?.paid && matchYear(b.id));
+      const epdCb = paidBills.reduce((s, b) => s + (Number(b.payment?.cashbackAmount) || 0), 0);
+      const epdFees = paidBills.reduce((s, b) => s + (Number(b.payment?.feeAmount) || 0), 0);
+
+      const gasCb = appState.gasEntries
+        .filter(g => g.paid && g.hasCashback && matchYear(g.monthId))
+        .reduce((s, g) => s + (Number(g.cashbackAmount) || 0), 0);
+
+      const inetCb = appState.internetTopups
+        .filter(i => i.hasCashback && matchYear(i.monthId))
+        .reduce((s, i) => s + (Number(i.cashbackAmount) || 0), 0);
+
+      const mobileCb = appState.mobileTopups
+        .filter(m => m.hasCashback && matchYear(m.monthId))
+        .reduce((s, m) => s + (Number(m.cashbackAmount) || 0), 0);
+
+      const subsCb = appState.subPayments
+        .filter(sp => sp.hasCashback && matchYear(sp.monthId))
+        .reduce((s, sp) => s + (Number(sp.cashbackAmount) || 0), 0);
+
+      const totalCashback = +(epdCb + gasCb + inetCb + mobileCb + subsCb).toFixed(2);
+      const totalFees = +epdFees.toFixed(2);
+      const totalNetBenefit = +(totalCashback - totalFees).toFixed(2);
+
+      return { totalCashback, totalFees, totalNetBenefit, paidCount: paidBills.length };
+    }
+
+    function sortBills() {
+      appState.bills.sort((a, b) => {
+        if (b.year !== a.year) return b.year - a.year;
+        return b.month - a.month;
+      });
+    }
+
+    function getPreviousBill(bill) {
+      const sortedAsc = [...appState.bills].sort((a, b) => (a.year * 12 + a.month) - (b.year * 12 + b.month));
+      const idx = sortedAsc.findIndex(b => b.id === bill.id);
+      return idx > 0 ? sortedAsc[idx - 1] : null;
+    }
+
+    function getMonthTitle(month, year) {
+      return `${MONTHS_RU[(month - 1) % 12] || ''} ${year}`;
+    }
+
+    function formatMoney(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+    }
+
+    function formatNumber(val, digits = 2) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('ru-RU', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+
+    function formatDateRu(isoDate) {
+      if (!isoDate) return '';
+      const parts = String(isoDate).split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}.${parts[1]}.${parts[0].slice(-2)}`;
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    let toastTimer = null;
+    function showToast(text, icon = '✨') {
+      const box = document.getElementById('toast-box');
+      const iconEl = document.getElementById('toast-icon');
+      const textEl = document.getElementById('toast-text');
+      if (!box || !iconEl || !textEl) return;
+
+      iconEl.textContent = icon;
+      textEl.textContent = text;
+      box.classList.remove('opacity-0', '-translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', '-translate-y-4');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    function updateHeaderStatus() {
+      const badgeEl = document.getElementById('header-unpaid-summary');
+      if (!badgeEl) return;
+      const unpaid = appState.bills.filter(b => !b.payment?.paid);
+      if (unpaid.length === 0) {
+        badgeEl.textContent = 'Всё оплачено';
+        badgeEl.className = 'text-xs font-semibold text-mint-600';
+      } else {
+        const sum = unpaid.reduce((s, b) => s + Number(b.total || 0), 0);
+        badgeEl.textContent = `К оплате: ${formatMoney(sum)}`;
+        badgeEl.className = 'text-xs font-semibold text-coral-600';
+      }
+    }
+
+    function switchTab(tabName) {
+      appState.currentTab = tabName;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-colors ${
+          active ? 'text-mint-600 font-semibold' : 'text-ink-400 font-medium'
+        }`;
+      });
+
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      if (tabName === 'bills') renderBillsTab(container);
+      else if (tabName === 'add') renderAddTab(container);
+      else if (tabName === 'analytics') renderAnalyticsTab(container);
+      else if (tabName === 'settings') renderSettingsTab(container);
+    }
+
+    /**
+     * =========================================================================
+     * 6. ВКЛАДКА 1: КВИТАНЦИИ (СПИСОК МЕСЯЦЕВ, ГАЗ, ИНТЕРНЕТ И ТВ-ПОДПИСКИ)
+     * =========================================================================
+     */
+    function changeSummaryMonth(monthId) {
+      appState.selectedMonthFilter = monthId;
+      renderBillsTab(document.getElementById('app-content'));
+    }
+
+    function renderBillsTab(container) {
+      // Собираем все уникальные месяцы из ЕПД, газа, интернета, связи и подписок
+      const allMonthIds = new Set([
+        ...appState.bills.map(b => b.id),
+        ...appState.gasEntries.map(g => g.monthId),
+        ...appState.internetTopups.map(i => i.monthId),
+        ...appState.mobileTopups.map(m => m.monthId),
+        ...appState.subPayments.map(s => s.monthId)
+      ]);
+      const sortedMonthIds = [...allMonthIds].sort((a, b) => b.localeCompare(a));
+      if (sortedMonthIds.length && !sortedMonthIds.includes(appState.selectedMonthFilter)) {
+        appState.selectedMonthFilter = sortedMonthIds[0];
+      }
+
+      const activeMonthId = appState.selectedMonthFilter || '2026-11';
+      const [selY, selM] = activeMonthId.split('-').map(Number);
+      const breakdown = getMonthExpensesBreakdown(activeMonthId);
+
+      // Сводка по выгоде по всем категориям (ЕПД + Газ + Интернет + Связь + ТВ)
+      const benefitStats = getTotalBenefitStats('all');
+      const benefitSign = benefitStats.totalNetBenefit > 0 ? '+' : '';
+      const benefitColor = benefitStats.totalNetBenefit >= 0 ? 'text-mint-600' : 'text-coral-600';
+
+      const monthSelectOptions = sortedMonthIds.map(mId => {
+        const [y, m] = mId.split('-').map(Number);
+        return `<option value="${mId}" ${mId === activeMonthId ? 'selected' : ''}>${getMonthTitle(m, y)}</option>`;
+      }).join('');
+
+      let html = `
+        <div class="animate-in space-y-4">
+          <!-- Главная сводка: Все расходы за выбранный месяц -->
+          <div class="bg-gradient-to-br from-mint-100/90 via-lavender-50 to-white p-4 rounded-card shadow-soft border border-white space-y-3">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-medium text-ink-600">Общие траты за</span>
+                  <select onchange="changeSummaryMonth(this.value)" class="bg-white/90 border border-black/10 rounded-xl px-2 py-0.5 text-xs font-bold text-ink-800 focus:outline-none">
+                    ${monthSelectOptions}
+                  </select>
+                </div>
+                <div class="text-2xl font-bold text-ink-800 mt-1">${formatMoney(breakdown.grandTotal)}</div>
+              </div>
+              <button onclick="switchTab('add')" class="bg-mint-500 hover:bg-mint-600 active:scale-95 transition text-white text-xs font-semibold px-3.5 py-2.5 rounded-2xl shadow-sm shrink-0">
+                + ЕПД
+              </button>
+            </div>
+
+            <!-- Разбивка всех 5 категорий за месяц -->
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-white/85 rounded-xl p-2.5 border border-black/[0.03] col-span-2 flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] text-ink-400 font-medium">🏢 ЕПД Парк Апрель</div>
+                  <div class="font-bold text-ink-800 mt-0.5">${formatMoney(breakdown.epdSum)}</div>
+                </div>
+                <span class="text-[10px] text-ink-400">Основная квитанция</span>
+              </div>
+              <div onclick="openExtrasModal('gas', '${activeMonthId}')" class="bg-white/85 hover:bg-white cursor-pointer rounded-xl p-2.5 border border-black/[0.03] transition">
+                <div class="flex justify-between items-center text-[10px] text-ink-400 font-medium">
+                  <span>🔥 Газ</span>
+                  <span class="text-lavender-600 font-bold">+</span>
+                </div>
+                <div class="font-bold text-ink-800 mt-0.5">${formatMoney(breakdown.gasSum)}</div>
+              </div>
+              <div onclick="openExtrasModal('internet', '${activeMonthId}')" class="bg-white/85 hover:bg-white cursor-pointer rounded-xl p-2.5 border border-black/[0.03] transition">
+                <div class="flex justify-between items-center text-[10px] text-ink-400 font-medium">
+                  <span>🌐 Интернет (${breakdown.inetList.length})</span>
+                  <span class="text-lavender-600 font-bold">+</span>
+                </div>
+                <div class="font-bold text-ink-800 mt-0.5">${formatMoney(breakdown.inetSum)}</div>
+              </div>
+              <div onclick="openExtrasModal('mobile', '${activeMonthId}')" class="bg-white/85 hover:bg-white cursor-pointer rounded-xl p-2.5 border border-black/[0.03] transition">
+                <div class="flex justify-between items-center text-[10px] text-ink-400 font-medium">
+                  <span>📱 Связь (${breakdown.mobileList.length})</span>
+                  <span class="text-lavender-600 font-bold">+</span>
+                </div>
+                <div class="font-bold text-ink-800 mt-0.5">${formatMoney(breakdown.mobileSum)}</div>
+              </div>
+              <div onclick="openExtrasModal('subs', '${activeMonthId}')" class="bg-white/85 hover:bg-white cursor-pointer rounded-xl p-2.5 border border-black/[0.03] transition">
+                <div class="flex justify-between items-center text-[10px] text-ink-400 font-medium">
+                  <span>📺 Подписки ТВ (${breakdown.subsList.length})</span>
+                  <span class="text-lavender-600 font-bold">+</span>
+                </div>
+                <div class="font-bold text-ink-800 mt-0.5">${formatMoney(breakdown.subsSum)}</div>
+              </div>
+            </div>
+
+            <!-- Мини-блок выгоды по всем категориям -->
+            <div onclick="switchTab('analytics')" class="bg-white/85 hover:bg-white transition cursor-pointer rounded-2xl p-2.5 border border-black/[0.04] flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-semibold text-ink-600">💰 Общая выгода (ЕПД + Газ + ТВ + Связь)</div>
+                <div class="text-[10px] text-ink-400">
+                  Кэшбэк: <strong class="text-ink-700">${formatMoney(benefitStats.totalCashback)}</strong> · Комиссии: <strong class="text-ink-700">${formatMoney(benefitStats.totalFees)}</strong>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-bold ${benefitColor}">${benefitSign}${formatMoney(benefitStats.totalNetBenefit)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Быстрые кнопки внесения газа, интернета, связи и подписок -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button onclick="openExtrasModal('gas', '${activeMonthId}')" class="bg-white hover:bg-lavender-50/60 active:scale-95 transition p-2.5 rounded-2xl shadow-soft border border-black/[0.03] flex flex-col items-center text-center">
+              <span class="text-base mb-0.5">🔥</span>
+              <span class="text-[11px] font-bold text-ink-800">Газ</span>
+              <span class="text-[9px] text-ink-400">Счётчик</span>
+            </button>
+            <button onclick="openExtrasModal('internet', '${activeMonthId}')" class="bg-white hover:bg-mint-50/60 active:scale-95 transition p-2.5 rounded-2xl shadow-soft border border-black/[0.03] flex flex-col items-center text-center">
+              <span class="text-base mb-0.5">🌐</span>
+              <span class="text-[11px] font-bold text-ink-800">Интернет</span>
+              <span class="text-[9px] text-ink-400">Пополнить</span>
+            </button>
+            <button onclick="openExtrasModal('mobile', '${activeMonthId}')" class="bg-white hover:bg-sky-50/60 active:scale-95 transition p-2.5 rounded-2xl shadow-soft border border-black/[0.03] flex flex-col items-center text-center">
+              <span class="text-base mb-0.5">📱</span>
+              <span class="text-[11px] font-bold text-ink-800">Связь</span>
+              <span class="text-[9px] text-ink-400">Телефон</span>
+            </button>
+            <button onclick="openExtrasModal('subs', '${activeMonthId}')" class="bg-white hover:bg-coral-50/60 active:scale-95 transition p-2.5 rounded-2xl shadow-soft border border-black/[0.03] flex flex-col items-center text-center">
+              <span class="text-base mb-0.5">📺</span>
+              <span class="text-[11px] font-bold text-ink-800">Подписки</span>
+              <span class="text-[9px] text-ink-400">ТВ и кино</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-semibold text-ink-600">Квитанции ЕПД и итоги месяцев</h2>
+            <span class="text-xs text-ink-400">Нажмите для оплаты</span>
+          </div>
+      `;
+
+      if (appState.bills.length === 0) {
+        html += `
+          <div class="bg-white rounded-card p-8 text-center shadow-soft">
+            <div class="text-3xl mb-2">📄</div>
+            <div class="font-semibold text-ink-800">Пока нет квитанций</div>
+            <p class="text-xs text-ink-600 mt-1">Загрузите PDF-квитанцию или добавьте данные вручную во вкладке «Добавить».</p>
+          </div>
+        `;
+      } else {
+        appState.bills.forEach(bill => {
+          const prev = getPreviousBill(bill);
+          const mExtra = getMonthExpensesBreakdown(bill.id);
+          let deltaHtml = '<span class="text-[11px] text-ink-400">Первый месяц в базе</span>';
+
+          if (prev && prev.total > 0) {
+            const diff = bill.total - prev.total;
+            const pct = (diff / prev.total) * 100;
+            const sign = diff > 0 ? '+' : '';
+            const prevMonthShort = MONTHS_RU[(prev.month - 1) % 12].slice(0, 3).toLowerCase();
+            const badgeColor = diff > 0
+              ? 'bg-coral-50 text-coral-600'
+              : (diff < 0 ? 'bg-mint-50 text-mint-600' : 'bg-gray-100 text-ink-600');
+            deltaHtml = `
+              <span title="Разница с предыдущим месяцем (${MONTHS_RU[(prev.month - 1) % 12]})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold ${badgeColor}">
+                ${sign}${formatMoney(diff)} (${sign}${pct.toFixed(1).replace('.', ',')}% к ${prevMonthShort}.)
+              </span>
+            `;
+          }
+
+          const isPaid = bill.payment?.paid;
+          const eco = calculatePaymentEconomics(bill.total, bill.payment);
+
+          const statusBadge = isPaid
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold bg-mint-100 text-mint-600">
+                 ✓ Оплачено ${bill.payment.date ? formatDateRu(bill.payment.date) : ''}
+               </span>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold bg-coral-100 text-coral-600">
+                 ⏳ Не оплачено ${bill.dueDate ? '· до ' + formatDateRu(bill.dueDate) : ''}
+               </span>`;
+
+          const cardTag = bill.payment?.card
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-medium bg-lavender-100 text-lavender-600">💳 ${escapeHtml(bill.payment.card)}</span>`
+            : '';
+
+          let benefitTag = '';
+          if (eco.hasCashback || Math.abs(eco.feeAmount) > 0.001) {
+            const bSign = eco.netBenefit > 0 ? '+' : '';
+            const bClass = eco.netBenefit >= 0 ? 'bg-mint-50 text-mint-600' : 'bg-coral-50 text-coral-600';
+            benefitTag = `
+              <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold ${bClass}">
+                ${isPaid ? 'Выгода ЕПД' : 'План ЕПД'}: ${bSign}${formatMoney(eco.netBenefit)}
+              </span>
+            `;
+          }
+
+          // Строка доп. расходов за этот же месяц (Газ + Интернет + Связь + ТВ)
+          const extraParts = [];
+          if (mExtra.gasSum > 0) extraParts.push(`🔥 Газ: ${formatMoney(mExtra.gasSum)}`);
+          if (mExtra.inetSum > 0) extraParts.push(`🌐 Инет: ${formatMoney(mExtra.inetSum)}`);
+          if (mExtra.mobileSum > 0) extraParts.push(`📱 Связь: ${formatMoney(mExtra.mobileSum)}`);
+          if (mExtra.subsSum > 0) extraParts.push(`📺 ТВ: ${formatMoney(mExtra.subsSum)}`);
+
+          const extrasStripHtml = extraParts.length > 0
+            ? `<div class="mt-2.5 pt-2.5 border-t border-black/[0.04] flex items-center justify-between gap-2 text-[11px]">
+                 <div class="text-ink-600 truncate">${extraParts.join(' · ')}</div>
+                 <div class="font-bold text-ink-800 shrink-0">Всего: ${formatMoney(mExtra.grandTotal)}</div>
+               </div>`
+            : '';
+
+          const commentPreview = bill.payment?.comment
+            ? `<p class="text-xs text-ink-600 mt-2 pt-2 border-t border-black/[0.04] line-clamp-2 flex items-start gap-1.5">
+                 <span class="text-ink-400 shrink-0">💬</span>
+                 <span>${escapeHtml(bill.payment.comment)}</span>
+               </p>`
+            : '';
+
+          html += `
+            <article onclick="openBillModal('${bill.id}')" class="bg-white rounded-card p-4 shadow-soft border border-black/[0.03] active:scale-[0.99] transition cursor-pointer">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <div class="text-base font-bold text-ink-800">${getMonthTitle(bill.month, bill.year)}</div>
+                  <div class="text-[11px] text-ink-400 mt-0.5">ЕПД № ${escapeHtml(bill.invoiceNumber || '—')}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-lg font-bold text-ink-800">${formatMoney(bill.total)}</div>
+                  <div class="mt-0.5">${deltaHtml}</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                ${statusBadge}
+                ${cardTag}
+                ${benefitTag}
+              </div>
+
+              ${extrasStripHtml}
+              ${commentPreview}
+            </article>
+          `;
+        });
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    /**
+     * =========================================================================
+     * 6.1 МОДАЛЬНОЕ ОКНО ДЛЯ ГАЗА, ИНТЕРНЕТА, СОТОВОЙ СВЯЗИ И ТВ-ПОДПИСОК
+     * =========================================================================
+     */
+    function openExtrasModal(section = 'gas', monthId = null) {
+      const targetMonthId = monthId || appState.selectedMonthFilter || '2026-11';
+      const [y, m] = targetMonthId.split('-').map(Number);
+      const modal = document.getElementById('detail-modal');
+      const sheet = document.getElementById('detail-sheet');
+
+      // Ищем прошлые показания газа для автоподстановки
+      const sortedGas = [...appState.gasEntries].sort((a, b) => a.monthId.localeCompare(b.monthId));
+      const existingGas = appState.gasEntries.find(g => g.monthId === targetMonthId);
+      const prevGasEntry = sortedGas.filter(g => g.monthId < targetMonthId).pop();
+
+      const gasPrevVal = existingGas ? existingGas.prev : (prevGasEntry ? prevGasEntry.curr : 0);
+      const gasCurrVal = existingGas ? existingGas.curr : gasPrevVal;
+      const gasTariffVal = existingGas ? existingGas.tariff : appState.gasTariff;
+      const gasVolVal = Math.max(0, +(gasCurrVal - gasPrevVal).toFixed(3));
+      const gasSumVal = existingGas ? existingGas.sum : +(gasVolVal * gasTariffVal).toFixed(2);
+      const gasPaid = existingGas ? existingGas.paid : false;
+      const gasDate = existingGas?.date || getTodayISO();
+      const gasCard = existingGas?.card || '';
+      const gasComment = existingGas?.comment || '';
+      const gasHasCb = Boolean(existingGas?.hasCashback);
+      const gasCbPct = existingGas?.cashbackPercent ?? 6;
+      const gasCbAmt = gasHasCb ? +((gasSumVal * gasCbPct) / 100).toFixed(2) : 0;
+
+      const cardOptions = (selected) => [
+        `<option value="">— Карта оплаты —</option>`,
+        ...appState.cards.map(c => `<option value="${escapeHtml(c)}" ${c === selected ? 'selected' : ''}>${escapeHtml(c)}</option>`)
+      ].join('');
+
+      // Список пополнений интернета за месяц
+      const monthInet = appState.internetTopups.filter(i => i.monthId === targetMonthId);
+      const totalInetMonth = monthInet.reduce((s, i) => s + Number(i.amount || 0), 0);
+
+      const inetHistoryHtml = monthInet.length
+        ? monthInet.map(item => `
+            <div class="flex items-center justify-between bg-cream/80 px-3 py-2 rounded-xl text-xs">
+              <div>
+                <div class="font-bold text-ink-800">${formatMoney(item.amount)} <span class="font-normal text-ink-500">· ${formatDateRu(item.date)}</span> ${item.hasCashback ? `<span class="text-[10px] bg-mint-100 text-mint-600 px-1.5 py-0.5 rounded-md font-semibold">+${formatMoney(item.cashbackAmount)} (${item.cashbackPercent}%)</span>` : ''}</div>
+                <div class="text-[10px] text-ink-500">${item.card ? '💳 ' + escapeHtml(item.card) : ''} ${item.comment ? '· ' + escapeHtml(item.comment) : ''}</div>
+              </div>
+              <button type="button" onclick="deleteInternetTopup('${item.id}', '${targetMonthId}')" class="text-coral-600 font-bold px-2 py-1">✕</button>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-ink-400 text-center py-2">В этом месяце пополнений пока не записано</div>';
+
+      // Список пополнений сотовой связи за месяц
+      const monthMobile = appState.mobileTopups.filter(mb => mb.monthId === targetMonthId);
+      const totalMobileMonth = monthMobile.reduce((s, i) => s + Number(i.amount || 0), 0);
+
+      const mobileHistoryHtml = monthMobile.length
+        ? monthMobile.map(item => `
+            <div class="flex items-center justify-between bg-cream/80 px-3 py-2 rounded-xl text-xs">
+              <div>
+                <div class="font-bold text-ink-800">${formatMoney(item.amount)} <span class="font-normal text-ink-500">· ${formatDateRu(item.date)}</span> ${item.hasCashback ? `<span class="text-[10px] bg-mint-100 text-mint-600 px-1.5 py-0.5 rounded-md font-semibold">+${formatMoney(item.cashbackAmount)} (${item.cashbackPercent}%)</span>` : ''}</div>
+                <div class="text-[10px] text-ink-500">${item.operator ? escapeHtml(item.operator) + ' · ' : ''}${item.card ? '💳 ' + escapeHtml(item.card) : ''} ${item.comment ? '· ' + escapeHtml(item.comment) : ''}</div>
+              </div>
+              <button type="button" onclick="deleteMobileTopup('${item.id}', '${targetMonthId}')" class="text-coral-600 font-bold px-2 py-1">✕</button>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-ink-400 text-center py-2">Пополнений сотовой связи за этот месяц нет</div>';
+
+      // Подписки ТВ за месяц
+      const monthSubs = appState.subPayments.filter(s => s.monthId === targetMonthId);
+      const totalSubsMonth = monthSubs.reduce((s, i) => s + Number(i.amount || 0), 0);
+
+      const quickSubsButtons = appState.subscriptions.filter(s => s.active !== false).map(sub => `
+        <button type="button" onclick="quickAddSubPayment('${sub.id}', '${targetMonthId}')" class="bg-lavender-50 hover:bg-lavender-100 text-lavender-600 border border-lavender-200/70 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1 transition">
+          <span>+ ${escapeHtml(sub.name)}</span>
+          <strong>(${formatNumber(sub.amount, 0)} ₽)</strong>
+        </button>
+      `).join('');
+
+      const subsHistoryHtml = monthSubs.length
+        ? monthSubs.map(item => `
+            <div class="flex items-center justify-between bg-cream/80 px-3 py-2 rounded-xl text-xs">
+              <div>
+                <div class="font-bold text-ink-800">${escapeHtml(item.name)} — ${formatMoney(item.amount)} ${item.hasCashback ? `<span class="text-[10px] bg-mint-100 text-mint-600 px-1.5 py-0.5 rounded-md font-semibold">+${formatMoney(item.cashbackAmount)} (${item.cashbackPercent}%)</span>` : ''}</div>
+                <div class="text-[10px] text-ink-500">${formatDateRu(item.date)} ${item.card ? '· 💳 ' + escapeHtml(item.card) : ''} ${item.comment ? '· ' + escapeHtml(item.comment) : ''}</div>
+              </div>
+              <button type="button" onclick="deleteSubPayment('${item.id}', '${targetMonthId}')" class="text-coral-600 font-bold px-2 py-1">✕</button>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-ink-400 text-center py-2">Подписки за этот месяц ещё не отмечены</div>';
+
+      sheet.innerHTML = `
+        <div class="px-5 py-4 bg-white border-b border-black/[0.05] flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-base font-bold text-ink-800">Доп. расходы · ${getMonthTitle(m, y)}</h3>
+            <p class="text-xs text-ink-400">Газ, интернет, сотовая связь и ТВ-подписки</p>
+          </div>
+          <button onclick="closeBillModal()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-600 font-bold">✕</button>
+        </div>
+
+        <!-- Переключатель разделов -->
+        <div class="px-4 pt-3 bg-cream shrink-0">
+          <div class="grid grid-cols-4 gap-1 bg-white p-1 rounded-2xl shadow-xs">
+            <button type="button" onclick="switchExtrasTab('gas')" id="ext-tab-gas" class="py-2 rounded-xl text-[11px] font-bold transition ${section === 'gas' ? 'bg-lavender-500 text-white' : 'text-ink-600'}">🔥 Газ</button>
+            <button type="button" onclick="switchExtrasTab('internet')" id="ext-tab-internet" class="py-2 rounded-xl text-[11px] font-bold transition ${section === 'internet' ? 'bg-mint-500 text-white' : 'text-ink-600'}">🌐 Инет</button>
+            <button type="button" onclick="switchExtrasTab('mobile')" id="ext-tab-mobile" class="py-2 rounded-xl text-[11px] font-bold transition ${section === 'mobile' ? 'bg-sky-500 text-white' : 'text-ink-600'}">📱 Связь</button>
+            <button type="button" onclick="switchExtrasTab('subs')" id="ext-tab-subs" class="py-2 rounded-xl text-[11px] font-bold transition ${section === 'subs' ? 'bg-coral-500 text-white' : 'text-ink-600'}">📺 ТВ</button>
+          </div>
+        </div>
+
+        <div class="p-4 overflow-y-auto space-y-4">
+          <!-- РАЗДЕЛ 1: ГАЗ ПО СЧЁТЧИКУ + КЭШБЭК -->
+          <div id="ext-panel-gas" class="${section === 'gas' ? '' : 'hidden'} bg-white rounded-card p-4 shadow-soft space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-ink-800">🔥 Оплата газа по счётчику</span>
+              <span class="text-[11px] bg-lavender-50 text-lavender-600 font-semibold px-2 py-0.5 rounded-lg">Тариф: ${formatNumber(gasTariffVal, 2)} ₽/м³</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] text-ink-600 mb-1">Пред. показания</label>
+                <input type="number" step="0.01" id="gas-prev" value="${gasPrevVal}" oninput="recalcGasModal()" class="w-full bg-cream/70 border border-black/10 rounded-xl px-2.5 py-2 text-xs text-center font-medium" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-ink-600 mb-1">Текущ. показания</label>
+                <input type="number" step="0.01" id="gas-curr" value="${gasCurrVal}" oninput="recalcGasModal()" class="w-full bg-cream/70 border border-black/10 rounded-xl px-2.5 py-2 text-xs text-center font-bold text-ink-800" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-ink-600 mb-1">Тариф (₽/м³)</label>
+                <input type="number" step="0.01" id="gas-tariff" value="${gasTariffVal}" oninput="recalcGasModal()" class="w-full bg-cream/70 border border-black/10 rounded-xl px-2.5 py-2 text-xs text-center font-semibold text-lavender-600" />
+              </div>
+            </div>
+
+            <div class="bg-lavender-50/80 p-3 rounded-2xl flex items-center justify-between">
+              <div>
+                <div class="text-[11px] text-ink-600">Расход за месяц: <strong id="gas-vol-display" class="text-ink-800">${gasVolVal} м³</strong></div>
+                <div class="text-[10px] text-ink-400">Тариф сохранится для следующих месяцев</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-ink-500">К оплате</div>
+                <input type="number" step="0.01" id="gas-sum" value="${gasSumVal}" oninput="recalcGasCashback()" class="w-24 text-right bg-white border border-lavender-200 rounded-xl px-2 py-1 text-sm font-bold text-lavender-600" />
+              </div>
+            </div>
+
+            <!-- Кэшбэк за оплату газа -->
+            <div class="bg-mint-50/70 p-2.5 rounded-2xl border border-mint-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-ink-800">💰 Есть кэшбэк за газ</span>
+                <label class="inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="gas-cb-toggle" class="sr-only peer" ${gasHasCb ? 'checked' : ''} onchange="recalcGasCashback()">
+                  <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-mint-500"></div>
+                </label>
+              </div>
+              <div id="gas-cb-row" class="${gasHasCb ? 'flex' : 'hidden'} items-center justify-between gap-2 pt-1 border-t border-mint-200/50">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] text-ink-600">Ставка (%):</span>
+                  <input type="number" step="0.1" id="gas-cb-pct" value="${gasCbPct}" oninput="recalcGasCashback()" class="w-16 bg-white border border-black/10 rounded-lg px-2 py-1 text-xs font-bold text-center" />
+                </div>
+                <div class="text-xs font-bold text-mint-600">Кэшбэк: +<span id="gas-cb-amount">${formatMoney(gasCbAmt)}</span></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs font-semibold text-ink-700">Статус оплаты газа</span>
+              <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="gas-paid" class="sr-only peer" ${gasPaid ? 'checked' : ''}>
+                <div class="w-10 h-5 bg-coral-100 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-mint-500"></div>
+                <span class="ml-2 text-xs font-bold text-ink-700">Оплачено</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-ink-600 mb-1">Дата оплаты</label>
+                <input type="date" id="gas-date" value="${gasDate}" class="w-full bg-cream/70 border border-black/10 rounded-xl px-2.5 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-ink-600 mb-1">Карта</label>
+                <select id="gas-card" class="w-full bg-cream/70 border border-black/10 rounded-xl px-2 py-2 text-xs">${cardOptions(gasCard)}</select>
+              </div>
+            </div>
+
+            <input type="text" id="gas-comment" value="${escapeHtml(gasComment)}" placeholder="Комментарий (например: оплатила в приложении Мособлгаз)" class="w-full bg-cream/70 border border-black/10 rounded-xl px-3 py-2 text-xs" />
+
+            <button type="button" onclick="saveGasEntry('${targetMonthId}')" class="w-full bg-lavender-500 hover:bg-lavender-600 text-white font-bold text-xs py-3 rounded-xl shadow-sm">
+              Сохранить данные по газу
+            </button>
+          </div>
+
+          <!-- РАЗДЕЛ 2: ИНТЕРНЕТ (НЕСКОЛЬКО ПОПОЛНЕНИЙ В МЕСЯЦ) -->
+          <div id="ext-panel-internet" class="${section === 'internet' ? '' : 'hidden'} bg-white rounded-card p-4 shadow-soft space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-ink-800">🌐 Пополнения интернета</span>
+              <span class="text-xs font-bold text-mint-600 bg-mint-50 px-2.5 py-1 rounded-xl">Итого за мес.: ${formatMoney(totalInetMonth)}</span>
+            </div>
+            <p class="text-[11px] text-ink-500">Записывайте каждое пополнение, когда заканчиваются деньги — программа сама сложит их за месяц.</p>
+
+            <div class="bg-mint-50/60 p-3 rounded-2xl space-y-2 border border-mint-100">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] text-ink-600 mb-1">Сумма пополнения (₽)</label>
+                  <input type="number" step="0.01" id="inet-amount" placeholder="Например: 500" class="w-full bg-white border border-black/10 rounded-xl px-2.5 py-2 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-ink-600 mb-1">Дата платежа</label>
+                  <input type="date" id="inet-date" value="${getTodayISO()}" class="w-full bg-white border border-black/10 rounded-xl px-2.5 py-2 text-xs" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="inet-card" class="w-full bg-white border border-black/10 rounded-xl px-2 py-2 text-xs">${cardOptions('')}</select>
+                <input type="text" id="inet-comment" placeholder="Комментарий (СБП / авто)" class="w-full bg-white border border-black/10 rounded-xl px-2.5 py-2 text-xs" />
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-700 cursor-pointer">
+                  <input type="checkbox" id="inet-has-cb" class="accent-mint-500 w-4 h-4" />
+                  <span>Кэшбэк (%):</span>
+                </label>
+                <input type="number" step="0.1" id="inet-cb-pct" value="5" class="w-16 bg-white border border-black/10 rounded-lg px-2 py-1 text-xs font-bold text-center" />
+              </div>
+              <button type="button" onclick="addInternetTopup('${targetMonthId}')" class="w-full bg-mint-500 hover:bg-mint-600 text-white font-bold text-xs py-2.5 rounded-xl">
+                + Записать пополнение интернета
+              </button>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-semibold text-ink-600">Платежи за ${getMonthTitle(m, y)}:</div>
+              ${inetHistoryHtml}
+            </div>
+          </div>
+
+          <!-- РАЗДЕЛ 3: СОТОВАЯ СВЯЗЬ -->
+          <div id="ext-panel-mobile" class="${section === 'mobile' ? '' : 'hidden'} bg-white rounded-card p-4 shadow-soft space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-ink-800">📱 Сотовая связь</span>
+              <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-xl">За месяц: ${formatMoney(totalMobileMonth)}</span>
+            </div>
+            <p class="text-[11px] text-ink-500">Учёт расходов на мобильную связь и кэшбэка за пополнение телефона.</p>
+
+            <div class="bg-sky-50/70 p-3 rounded-2xl space-y-2 border border-sky-100">
+              <div class="grid grid-cols-3 gap-2">
+                <div class="col-span-2">
+                  <label class="block text-[10px] text-ink-600 mb-1">Оператор / номер (необяз.)</label>
+                  <input type="text" id="mob-operator" placeholder="МТС / МегаФон / Т-Мобайл" class="w-full bg-white border border-black/10 rounded-xl px-2.5 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-ink-600 mb-1">Сумма (₽)</label>
+                  <input type="number" step="0.01" id="mob-amount" placeholder="650" class="w-full bg-white border border-black/10 rounded-xl px-2.5 py-2 text-xs font-bold" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="date" id="mob-date" value="${getTodayISO()}" class="w-full bg-white border border-black/10 rounded-xl px-2.5 py-2 text-xs" />
+                <select id="mob-card" class="w-full bg-white border border-black/10 rounded-xl px-2 py-2 text-xs">${cardOptions('')}</select>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-700 cursor-pointer">
+                  <input type="checkbox" id="mob-has-cb" class="accent-sky-500 w-4 h-4" />
+                  <span>Есть кэшбэк (%):</span>
+                </label>
+                <input type="number" step="0.1" id="mob-cb-pct" value="5" class="w-16 bg-white border border-black/10 rounded-lg px-2 py-1 text-xs font-bold text-center" />
+              </div>
+              <button type="button" onclick="addMobileTopup('${targetMonthId}')" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs py-2.5 rounded-xl">
+                + Записать оплату связи
+              </button>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-semibold text-ink-600">Оплаты связи за ${getMonthTitle(m, y)}:</div>
+              ${mobileHistoryHtml}
+            </div>
+          </div>
+
+          <!-- РАЗДЕЛ 4: ПОДПИСКИ НА ТВ И КИНО + КЭШБЭК -->
+          <div id="ext-panel-subs" class="${section === 'subs' ? '' : 'hidden'} bg-white rounded-card p-4 shadow-soft space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-ink-800">📺 Подписки на ТВ и кино</span>
+              <span class="text-xs font-bold text-coral-600 bg-coral-50 px-2.5 py-1 rounded-xl">За месяц: ${formatMoney(totalSubsMonth)}</span>
+            </div>
+
+            <!-- Быстрое добавление из шаблонов -->
+            <div>
+              <div class="text-[10px] font-medium text-ink-500 mb-1.5">Нажмите, чтобы быстро отметить списание за этот месяц:</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${quickSubsButtons || '<span class="text-[11px] text-ink-400">Добавьте шаблоны подписок в Настройках</span>'}
+              </div>
+            </div>
+
+            <!-- Произвольная подписка с кэшбэком -->
+            <div class="bg-coral-50/50 p-3 rounded-2xl space-y-2 border border-coral-100">
+              <div class="text-[11px] font-bold text-ink-700">Добавить подписку с указанием кэшбэка:</div>
+              <div class="grid grid-cols-3 gap-2">
+                <input type="text" id="sub-name" placeholder="Название ТВ" class="col-span-2 bg-white border border-black/10 rounded-xl px-2.5 py-2 text-xs" />
+                <input type="number" step="0.01" id="sub-amount" placeholder="₽" class="bg-white border border-black/10 rounded-xl px-2.5 py-2 text-xs font-bold" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="date" id="sub-date" value="${getTodayISO()}" class="w-full bg-white border border-black/10 rounded-xl px-2.5 py-2 text-xs" />
+                <select id="sub-card" class="w-full bg-white border border-black/10 rounded-xl px-2 py-2 text-xs">${cardOptions('')}</select>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-700 cursor-pointer">
+                  <input type="checkbox" id="sub-has-cb" class="accent-coral-500 w-4 h-4" />
+                  <span>Есть кэшбэк (%):</span>
+                </label>
+                <input type="number" step="0.1" id="sub-cb-pct" value="5" class="w-16 bg-white border border-black/10 rounded-lg px-2 py-1 text-xs font-bold text-center" />
+              </div>
+              <button type="button" onclick="addCustomSubPayment('${targetMonthId}')" class="w-full bg-coral-500 hover:bg-coral-600 text-white font-bold text-xs py-2.5 rounded-xl">
+                + Добавить подписку в расход месяца
+              </button>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-semibold text-ink-600">Отмеченные подписки за ${getMonthTitle(m, y)}:</div>
+              ${subsHistoryHtml}
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function switchExtrasTab(tab) {
+      const colors = { gas: 'bg-lavender-500', internet: 'bg-mint-500', mobile: 'bg-sky-500', subs: 'bg-coral-500' };
+      ['gas', 'internet', 'mobile', 'subs'].forEach(t => {
+        document.getElementById(`ext-panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`ext-tab-${t}`);
+        if (t === tab) {
+          btn.className = `py-2 rounded-xl text-[11px] font-bold transition text-white ${colors[t]}`;
+        } else {
+          btn.className = 'py-2 rounded-xl text-[11px] font-bold transition text-ink-600';
+        }
+      });
+    }
+
+    function recalcGasCashback() {
+      const hasCb = document.getElementById('gas-cb-toggle').checked;
+      document.getElementById('gas-cb-row').className = `${hasCb ? 'flex' : 'hidden'} items-center justify-between gap-2 pt-1 border-t border-mint-200/50`;
+      const sum = parseFloat(document.getElementById('gas-sum').value) || 0;
+      const pct = parseFloat(document.getElementById('gas-cb-pct').value) || 0;
+      const cbAmt = hasCb ? +((sum * pct) / 100).toFixed(2) : 0;
+      document.getElementById('gas-cb-amount').textContent = formatMoney(cbAmt);
+    }
+
+    function recalcGasModal() {
+      const prev = parseFloat(document.getElementById('gas-prev').value) || 0;
+      const curr = parseFloat(document.getElementById('gas-curr').value) || 0;
+      const tariff = parseFloat(document.getElementById('gas-tariff').value) || 0;
+      const vol = Math.max(0, +(curr - prev).toFixed(3));
+      const sum = +(vol * tariff).toFixed(2);
+      document.getElementById('gas-vol-display').textContent = `${vol} м³`;
+      document.getElementById('gas-sum').value = sum;
+      recalcGasCashback();
+    }
+
+    function saveGasEntry(monthId) {
+      const prev = parseFloat(document.getElementById('gas-prev').value) || 0;
+      const curr = parseFloat(document.getElementById('gas-curr').value) || 0;
+      const tariff = parseFloat(document.getElementById('gas-tariff').value) || 0;
+      const vol = Math.max(0, +(curr - prev).toFixed(3));
+      const sum = parseFloat(document.getElementById('gas-sum').value) || 0;
+      const paid = document.getElementById('gas-paid').checked;
+      const date = document.getElementById('gas-date').value;
+      const card = document.getElementById('gas-card').value;
+      const comment = document.getElementById('gas-comment').value.trim();
+      const hasCashback = document.getElementById('gas-cb-toggle').checked;
+      const cashbackPercent = hasCashback ? (parseFloat(document.getElementById('gas-cb-pct').value) || 0) : 0;
+      const cashbackAmount = hasCashback ? +((sum * cashbackPercent) / 100).toFixed(2) : 0;
+
+      appState.gasTariff = tariff;
+      const idx = appState.gasEntries.findIndex(g => g.monthId === monthId);
+      const entry = {
+        monthId, prev, curr, volume: vol, tariff, sum, paid, date, card, comment,
+        hasCashback, cashbackPercent, cashbackAmount
+      };
+      if (idx !== -1) {
+        appState.gasEntries[idx] = entry;
+      } else {
+        appState.gasEntries.push(entry);
+      }
+
+      saveState();
+      renderBillsTab(document.getElementById('app-content'));
+      showToast('Показания и оплата газа сохранены!', '🔥');
+      closeBillModal();
+    }
+
+    function addInternetTopup(monthId) {
+      const amount = parseFloat(document.getElementById('inet-amount').value);
+      if (!amount || amount <= 0) {
+        showToast('Введите сумму пополнения интернета', '⚠️');
+        return;
+      }
+      const date = document.getElementById('inet-date').value || getTodayISO();
+      const card = document.getElementById('inet-card').value;
+      const comment = document.getElementById('inet-comment').value.trim();
+      const hasCashback = document.getElementById('inet-has-cb').checked;
+      const cashbackPercent = hasCashback ? (parseFloat(document.getElementById('inet-cb-pct').value) || 0) : 0;
+      const cashbackAmount = hasCashback ? +((amount * cashbackPercent) / 100).toFixed(2) : 0;
+
+      appState.internetTopups.push({
+        id: 'inet-' + Date.now(),
+        monthId,
+        amount,
+        date,
+        card,
+        comment,
+        hasCashback,
+        cashbackPercent,
+        cashbackAmount
+      });
+
+      saveState();
+      renderBillsTab(document.getElementById('app-content'));
+      openExtrasModal('internet', monthId);
+      showToast(`Пополнение интернета на ${formatMoney(amount)} добавлено`, '🌐');
+    }
+
+    function deleteInternetTopup(id, monthId) {
+      appState.internetTopups = appState.internetTopups.filter(i => i.id !== id);
+      saveState();
+      renderBillsTab(document.getElementById('app-content'));
+      openExtrasModal('internet', monthId);
+      showToast('Запись удалена', '🗑️');
+    }
+
+    function addMobileTopup(monthId) {
+      const amount = parseFloat(document.getElementById('mob-amount').value);
+      if (!amount || amount <= 0) {
+        showToast('Введите сумму оплаты связи', '⚠️');
+        return;
+      }
+      const operator = document.getElementById('mob-operator').value.trim();
+      const date = document.getElementById('mob-date').value || getTodayISO();
+      const card = document.getElementById('mob-card').value;
+      const hasCashback = document.getElementById('mob-has-cb').checked;
+      const cashbackPercent = hasCashback ? (parseFloat(document.getElementById('mob-cb-pct').value) || 0) : 0;
+      const cashbackAmount = hasCashback ? +((amount * cashbackPercent) / 100).toFixed(2) : 0;
+
+      appState.mobileTopups.push({
+        id: 'mob-' + Date.now(),
+        monthId,
+        operator,
+        amount,
+        date,
+        card,
+        hasCashback,
+        cashbackPercent,
+        cashbackAmount
+      });
+
+      saveState();
+      renderBillsTab(document.getElementById('app-content'));
+      openExtrasModal('mobile', monthId);
+      showToast(`Оплата связи ${formatMoney(amount)} записана`, '📱');
+    }
+
+    function deleteMobileTopup(id, monthId) {
+      appState.mobileTopups = appState.mobileTopups.filter(m => m.id !== id);
+      saveState();
+      renderBillsTab(document.getElementById('app-content'));
+      openExtrasModal('mobile', monthId);
+      showToast('Запись удалена', '🗑️');
+    }
+
+    function quickAddSubPayment(subId, monthId) {
+      const template = appState.subscriptions.find(s => s.id === subId);
+      if (!template) return;
+
+      const amt = Number(template.amount || 0);
+      const hasCb = Boolean(template.hasCashback);
+      const cbPct = Number(template.cashbackPercent || 0);
+      const cbAmt = hasCb ? +((amt * cbPct) / 100).toFixed(2) : 0;
+
+      appState.subPayments.push({
+        id: 'subp-' + Date.now(),
+        monthId,
+        name: template.name,
+        amount: amt,
+        date: getTodayISO(),
+        card: template.card || '',
+        hasCashback: hasCb,
+        cashbackPercent: cbPct,
+        cashbackAmount: cbAmt,
+        comment: ''
+      });
+
+      saveState();
+      renderBillsTab(document.getElementById('app-content'));
+      openExtrasModal('subs', monthId);
+      showToast(`Подписка «${template.name}» добавлена`, '📺');
+    }
+
+    function addCustomSubPayment(monthId) {
+      const name = document.getElementById('sub-name').value.trim();
+      const amount = parseFloat(document.getElementById('sub-amount').value);
+      if (!name || !amount || amount <= 0) {
+        showToast('Укажите название подписки и сумму', '⚠️');
+        return;
+      }
+      const date = document.getElementById('sub-date').value || getTodayISO();
+      const card = document.getElementById('sub-card').value;
+      const hasCashback = document.getElementById('sub-has-cb').checked;
+      const cashbackPercent = hasCashback ? (parseFloat(document.getElementById('sub-cb-pct').value) || 0) : 0;
+      const cashbackAmount = hasCashback ? +((amount * cashbackPercent) / 100).toFixed(2) : 0;
+
+      appState.subPayments.push({
+        id: 'subp-' + Date.now(),
+        monthId,
+        name,
+        amount,
+        date,
+        card,
+        hasCashback,
+        cashbackPercent,
+        cashbackAmount,
+        comment: ''
+      });
+
+      saveState();
+      renderBillsTab(document.getElementById('app-content'));
+      openExtrasModal('subs', monthId);
+      showToast(`Подписка «${name}» добавлена`, '📺');
+    }
+
+    function deleteSubPayment(id, monthId) {
+      appState.subPayments = appState.subPayments.filter(s => s.id !== id);
+      saveState();
+      renderBillsTab(document.getElementById('app-content'));
+      openExtrasModal('subs', monthId);
+      showToast('Подписка удалена из месяца', '🗑️');
+    }
+
+    /**
+     * Модальное окно детальной квитанции + калькулятор комиссии, кэшбэка и выгоды
+     */
+    function openBillModal(billId) {
+      const bill = appState.bills.find(b => b.id === billId);
+      if (!bill) return;
+      normalizeBillPayment(bill);
+
+      const prev = getPreviousBill(bill);
+      const modal = document.getElementById('detail-modal');
+      const sheet = document.getElementById('detail-sheet');
+
+      const serviceOrder = ['maintenance', 'eeDay', 'eeNight', 'tko', 'hvs', 'sewage'];
+      let servicesRows = '';
+
+      serviceOrder.forEach(key => {
+        const srv = bill.services[key];
+        if (!srv) return;
+        const prevSrv = prev?.services?.[key];
+
+        let tariffDiffHtml = '';
+        if (prevSrv && prevSrv.tariff !== srv.tariff) {
+          const tDiff = srv.tariff - prevSrv.tariff;
+          const tSign = tDiff > 0 ? '+' : '';
+          tariffDiffHtml = `<span class="text-[10px] font-semibold ${tDiff > 0 ? 'text-coral-600' : 'text-mint-600'}">(${tSign}${formatNumber(tDiff, 2)} ₽)</span>`;
+        }
+
+        let sumDiffHtml = '';
+        if (prevSrv) {
+          const sDiff = srv.sum - prevSrv.sum;
+          if (Math.abs(sDiff) >= 0.01) {
+            const sSign = sDiff > 0 ? '+' : '';
+            sumDiffHtml = `<div class="text-[10px] ${sDiff > 0 ? 'text-coral-600' : 'text-mint-600'}">${sSign}${formatMoney(sDiff)}</div>`;
+          }
+        }
+
+        servicesRows += `
+          <div class="py-2.5 border-b border-black/[0.04] last:border-none flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-ink-800 truncate">${escapeHtml(srv.name)}</div>
+              <div class="text-[11px] text-ink-400 mt-0.5">
+                ${formatNumber(srv.volume, srv.unit === 'м²' ? 2 : 0)} ${srv.unit} × ${formatNumber(srv.tariff, 2)} ₽ ${tariffDiffHtml}
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-bold text-ink-800">${formatMoney(srv.sum)}</div>
+              ${sumDiffHtml}
+            </div>
+          </div>
+        `;
+      });
+
+      const p = bill.payment;
+      const isPaid = Boolean(p.paid);
+      const payDate = p.date || getTodayISO();
+      const payCard = p.card || '';
+      const payComment = p.comment || '';
+      const feeMode = p.feeMode || (isPaid ? 'none' : 'app');
+      const feePercent = p.feePercent ?? 1.4;
+      const hasCashback = Boolean(p.hasCashback);
+      const cbPercent = p.cashbackPercent ?? 6;
+      const cbFromTotal = p.cashbackFromTotal !== false;
+
+      const cardOptions = [
+        `<option value="">— Не выбрана —</option>`,
+        ...appState.cards.map(c => `<option value="${escapeHtml(c)}" ${c === payCard ? 'selected' : ''}>${escapeHtml(c)}</option>`)
+      ].join('');
+
+      sheet.innerHTML = `
+        <!-- Шапка модального окна -->
+        <div class="px-5 py-4 bg-white border-b border-black/[0.05] flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-base font-bold text-ink-800">${getMonthTitle(bill.month, bill.year)}</h3>
+            <p class="text-xs text-ink-400">Сумма квитанции: <strong class="text-ink-800">${formatMoney(bill.total)}</strong></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="editBillFromModal('${bill.id}')" class="px-3 py-1.5 rounded-xl bg-lavender-50 text-lavender-600 text-xs font-semibold hover:bg-lavender-100">
+              Изменить
+            </button>
+            <button onclick="closeBillModal()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink-600 font-bold">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Прокручиваемое тело -->
+        <div class="p-4 overflow-y-auto space-y-4">
+          <!-- Блок оплаты, комиссии и кэшбэка -->
+          <div class="bg-white rounded-card p-4 shadow-soft border ${isPaid ? 'border-mint-200' : 'border-coral-100'} space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-ink-600">Статус оплаты</span>
+              <label class="inline-flex items-center cursor-pointer select-none">
+                <input type="checkbox" id="modal-paid-toggle" class="sr-only peer" ${isPaid ? 'checked' : ''} onchange="toggleModalPaidState()">
+                <div class="w-11 h-6 bg-coral-100 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-mint-500"></div>
+                <span id="modal-paid-label" class="ml-2 text-xs font-bold ${isPaid ? 'text-mint-600' : 'text-coral-600'}">
+                  ${isPaid ? 'Оплачено' : 'Не оплачено'}
+                </span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-medium text-ink-600 mb-1">Дата оплаты</label>
+                <input type="date" id="modal-pay-date" value="${payDate}" class="w-full bg-cream/70 border border-black/10 rounded-xl px-3 py-2 text-xs font-medium text-ink-800 focus:outline-none focus:border-mint-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-600 mb-1">Карта оплаты</label>
+                <select id="modal-pay-card" class="w-full bg-cream/70 border border-black/10 rounded-xl px-2.5 py-2 text-xs font-medium text-ink-800 focus:outline-none focus:border-mint-500">
+                  ${cardOptions}
+                </select>
+              </div>
+            </div>
+
+            <!-- 1. Способ оплаты и комиссия (лицензионное вознаграждение) -->
+            <div class="bg-cream/70 p-3 rounded-2xl space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-ink-800">Способ и комиссия</span>
+                <span class="text-[11px] text-ink-400">Лиц. вознаграждение</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-feemode="app" onclick="selectFeePreset('app', 1.4, ${bill.total})" class="fee-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold border transition text-left ${feeMode === 'app' ? 'bg-lavender-500 text-white border-lavender-500' : 'bg-white text-ink-700 border-black/10'}">
+                  📱 Приложение (+1,4%)
+                </button>
+                <button type="button" data-feemode="sbp" onclick="selectFeePreset('sbp', -0.4, ${bill.total})" class="fee-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold border transition text-left ${feeMode === 'sbp' ? 'bg-mint-500 text-white border-mint-500' : 'bg-white text-ink-700 border-black/10'}">
+                  ⚡ СБП (-0,4% скидка)
+                </button>
+                <button type="button" data-feemode="none" onclick="selectFeePreset('none', 0, ${bill.total})" class="fee-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold border transition text-left ${feeMode === 'none' ? 'bg-ink-800 text-white border-ink-800' : 'bg-white text-ink-700 border-black/10'}">
+                  ✓ Без комиссии (0%)
+                </button>
+                <button type="button" data-feemode="custom" onclick="selectFeePreset('custom', null, ${bill.total})" class="fee-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold border transition text-left ${feeMode === 'custom' || feeMode === 'custom_sum' ? 'bg-lavender-500 text-white border-lavender-500' : 'bg-white text-ink-700 border-black/10'}">
+                  ✏️ Свой % или ₽
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <label class="block text-[10px] text-ink-600 mb-0.5">Процент комиссии (%)</label>
+                  <input type="number" step="0.01" id="modal-fee-percent" value="${feePercent}" oninput="onFeePercentInput(${bill.total})" class="w-full bg-white border border-black/10 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-800" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-ink-600 mb-0.5">Сумма комиссии (₽)</label>
+                  <input type="number" step="0.01" id="modal-fee-amount" value="${p.feeAmount}" oninput="onFeeAmountInput(${bill.total})" class="w-full bg-white border border-black/10 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-800" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Переключатель кэшбэка -->
+            <div class="bg-mint-50/70 p-3 rounded-2xl space-y-2.5 border border-mint-100">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold text-ink-800">Есть кэшбэк по карте</span>
+                  <div class="text-[10px] text-ink-600">Обычно 6% за ЖКХ, либо меньше</div>
+                </div>
+                <label class="inline-flex items-center cursor-pointer select-none">
+                  <input type="checkbox" id="modal-cb-toggle" class="sr-only peer" ${hasCashback ? 'checked' : ''} onchange="toggleCashbackSection(${bill.total})">
+                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-mint-500"></div>
+                </label>
+              </div>
+
+              <div id="modal-cb-controls" class="${hasCashback ? '' : 'hidden'} space-y-2.5 pt-1 border-t border-mint-200/60">
+                <div>
+                  <label class="block text-[10px] font-medium text-ink-600 mb-1">Ставка кэшбэка (%)</label>
+                  <div class="flex items-center gap-1.5">
+                    ${[6, 5, 3, 2, 1].map(rate => `
+                      <button type="button" onclick="setCashbackRate(${rate}, ${bill.total})" class="cb-rate-btn flex-1 py-1.5 rounded-xl text-xs font-bold border transition ${Number(cbPercent) === rate ? 'bg-mint-500 text-white border-mint-500' : 'bg-white text-ink-700 border-black/10'}">
+                        ${rate}%
+                      </button>
+                    `).join('')}
+                    <input type="number" step="0.1" min="0" max="100" id="modal-cb-percent" value="${cbPercent}" oninput="updateModalEconomics(${bill.total})" placeholder="%" class="w-16 bg-white border border-black/10 rounded-xl px-2 py-1.5 text-xs font-bold text-center text-ink-800" />
+                  </div>
+                </div>
+
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="modal-cb-from-total" ${cbFromTotal ? 'checked' : ''} onchange="updateModalEconomics(${bill.total})" class="w-4 h-4 accent-mint-500 rounded" />
+                  <span class="text-[11px] text-ink-700">Считать кэшбэк от итоговой суммы с комиссией</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 3. Итоговые крупные строки расчёта выгоды -->
+            <div class="bg-ink-800 text-white rounded-2xl p-3.5 space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-white/70">Сумма комиссии / скидки:</span>
+                <span id="calc-fee-display" class="font-semibold">${formatMoney(p.feeAmount)}</span>
+              </div>
+              <div class="flex justify-between items-center text-sm border-b border-white/10 pb-2">
+                <span class="text-white/90 font-medium">Итого списано с карты:</span>
+                <span id="calc-charged-display" class="font-bold text-base">${formatMoney(p.chargedTotal)}</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-white/90 font-medium">Сумма кэшбэка:</span>
+                <span id="calc-cb-display" class="font-bold text-mint-200">+${formatMoney(p.cashbackAmount)}</span>
+              </div>
+              <div class="flex justify-between items-center pt-1.5 border-t border-white/10">
+                <span class="text-xs font-bold uppercase tracking-wider text-white/80">Чистая выгода за месяц:</span>
+                <span id="calc-net-display" class="text-base font-bold px-2.5 py-0.5 rounded-xl ${p.netBenefit >= 0 ? 'bg-mint-500 text-white' : 'bg-coral-500 text-white'}">
+                  ${p.netBenefit > 0 ? '+' : ''}${formatMoney(p.netBenefit)}
+                </span>
+              </div>
+            </div>
+
+            <!-- Комментарий -->
+            <div>
+              <label class="block text-[11px] font-medium text-ink-600 mb-1">Комментарий</label>
+              <div class="flex flex-wrap gap-1 mb-1.5">
+                <button type="button" onclick="appendPayTag('Оплата в приложении (ком. 1,4%)')" class="text-[10px] bg-lavender-50 text-lavender-600 px-2 py-0.5 rounded-lg font-medium">+ Приложение 1,4%</button>
+                <button type="button" onclick="appendPayTag('По СБП со скидкой 0,4%')" class="text-[10px] bg-mint-50 text-mint-600 px-2 py-0.5 rounded-lg font-medium">+ СБП -0,4%</button>
+                <button type="button" onclick="appendPayTag('Кэшбэк ЖКХ 6%')" class="text-[10px] bg-cream text-ink-600 px-2 py-0.5 rounded-lg font-medium">+ Кэшбэк 6%</button>
+              </div>
+              <textarea id="modal-pay-comment" rows="2" placeholder="Например: Оплатила картой МИР, кэшбэк 6% начислится 10 числа..." class="w-full bg-cream/70 border border-black/10 rounded-xl px-3 py-2 text-xs text-ink-800 focus:outline-none focus:border-mint-500">${escapeHtml(payComment)}</textarea>
+            </div>
+
+            <input type="hidden" id="modal-fee-mode" value="${feeMode}" />
+
+            <button onclick="savePaymentDetails('${bill.id}')" class="w-full bg-mint-500 hover:bg-mint-600 active:scale-[0.99] transition text-white font-semibold text-xs py-3 rounded-xl shadow-sm">
+              Сохранить расчёт и оплату
+            </button>
+          </div>
+
+          <!-- Показания счётчиков -->
+          <div class="bg-white rounded-card p-4 shadow-soft">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-ink-600 mb-2.5">Показания счётчиков</h4>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-lavender-50/70 p-2.5 rounded-2xl">
+                <div class="text-[10px] font-semibold text-lavender-600">ХВС (707070707)</div>
+                <div class="text-xs font-bold text-ink-800 mt-1">${bill.meters?.hvs?.prev ?? '—'} → ${bill.meters?.hvs?.curr ?? '—'}</div>
+                <div class="text-[11px] font-semibold text-mint-600 mt-0.5">+${bill.meters?.hvs?.volume ?? 0} м³</div>
+              </div>
+              <div class="bg-cream p-2.5 rounded-2xl">
+                <div class="text-[10px] font-semibold text-ink-600">ЭЭ День</div>
+                <div class="text-xs font-bold text-ink-800 mt-1">${bill.meters?.eeDay?.prev ?? '—'} → ${bill.meters?.eeDay?.curr ?? '—'}</div>
+                <div class="text-[11px] font-semibold text-mint-600 mt-0.5">+${bill.meters?.eeDay?.volume ?? 0} кВт</div>
+              </div>
+              <div class="bg-lavender-50/70 p-2.5 rounded-2xl">
+                <div class="text-[10px] font-semibold text-lavender-600">ЭЭ Ночь</div>
+                <div class="text-xs font-bold text-ink-800 mt-1">${bill.meters?.eeNight?.prev ?? '—'} → ${bill.meters?.eeNight?.curr ?? '—'}</div>
+                <div class="text-[11px] font-semibold text-mint-600 mt-0.5">+${bill.meters?.eeNight?.volume ?? 0} кВт</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Расшифровка услуг -->
+          <div class="bg-white rounded-card p-4 shadow-soft">
+            <div class="flex justify-between items-center mb-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-ink-600">Начисления по услугам</h4>
+              <span class="text-xs font-bold text-ink-800">Итого: ${formatMoney(bill.total)}</span>
+            </div>
+            <div>${servicesRows}</div>
+          </div>
+
+          <div class="pt-1 pb-3 text-center">
+            <button onclick="deleteBill('${bill.id}')" class="text-xs text-coral-600 font-medium hover:underline">
+              Удалить эту квитанцию
+            </button>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeBillModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    function toggleModalPaidState() {
+      const checked = document.getElementById('modal-paid-toggle').checked;
+      const label = document.getElementById('modal-paid-label');
+      label.textContent = checked ? 'Оплачено' : 'Не оплачено';
+      label.className = `ml-2 text-xs font-bold ${checked ? 'text-mint-600' : 'text-coral-600'}`;
+      if (checked && !document.getElementById('modal-pay-date').value) {
+        document.getElementById('modal-pay-date').value = getTodayISO();
+      }
+    }
+
+    function selectFeePreset(mode, pct, baseTotal) {
+      document.getElementById('modal-fee-mode').value = mode;
+      document.querySelectorAll('.fee-preset-btn').forEach(btn => {
+        const isTarget = btn.dataset.feemode === mode;
+        btn.className = `fee-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold border transition text-left ${
+          isTarget
+            ? (mode === 'sbp' ? 'bg-mint-500 text-white border-mint-500' : (mode === 'none' ? 'bg-ink-800 text-white border-ink-800' : 'bg-lavender-500 text-white border-lavender-500'))
+            : 'bg-white text-ink-700 border-black/10'
+        }`;
+      });
+
+      if (pct !== null) {
+        document.getElementById('modal-fee-percent').value = pct;
+        const feeSum = +((baseTotal * pct) / 100).toFixed(2);
+        document.getElementById('modal-fee-amount').value = feeSum;
+      } else {
+        document.getElementById('modal-fee-percent').focus();
+      }
+      updateModalEconomics(baseTotal);
+    }
+
+    function onFeePercentInput(baseTotal) {
+      document.getElementById('modal-fee-mode').value = 'custom';
+      const pct = parseFloat(document.getElementById('modal-fee-percent').value) || 0;
+      const feeSum = +((baseTotal * pct) / 100).toFixed(2);
+      document.getElementById('modal-fee-amount').value = feeSum;
+      updateModalEconomics(baseTotal);
+    }
+
+    function onFeeAmountInput(baseTotal) {
+      document.getElementById('modal-fee-mode').value = 'custom_sum';
+      const sum = parseFloat(document.getElementById('modal-fee-amount').value) || 0;
+      const pct = baseTotal > 0 ? +((sum / baseTotal) * 100).toFixed(2) : 0;
+      document.getElementById('modal-fee-percent').value = pct;
+      updateModalEconomics(baseTotal);
+    }
+
+    function toggleCashbackSection(baseTotal) {
+      const checked = document.getElementById('modal-cb-toggle').checked;
+      document.getElementById('modal-cb-controls').classList.toggle('hidden', !checked);
+      updateModalEconomics(baseTotal);
+    }
+
+    function setCashbackRate(rate, baseTotal) {
+      document.getElementById('modal-cb-percent').value = rate;
+      document.querySelectorAll('.cb-rate-btn').forEach(btn => {
+        const active = parseFloat(btn.textContent) === rate;
+        btn.className = `cb-rate-btn flex-1 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-mint-500 text-white border-mint-500' : 'bg-white text-ink-700 border-black/10'}`;
+      });
+      updateModalEconomics(baseTotal);
+    }
+
+    function updateModalEconomics(baseTotal) {
+      const feeMode = document.getElementById('modal-fee-mode').value;
+      const feePercent = parseFloat(document.getElementById('modal-fee-percent').value) || 0;
+      const customFeeAmount = feeMode === 'custom_sum' ? (parseFloat(document.getElementById('modal-fee-amount').value) || 0) : null;
+      const hasCashback = document.getElementById('modal-cb-toggle').checked;
+      const cashbackPercent = parseFloat(document.getElementById('modal-cb-percent').value) || 0;
+      const cashbackFromTotal = document.getElementById('modal-cb-from-total').checked;
+
+      const eco = calculatePaymentEconomics(baseTotal, {
+        feeMode,
+        feePercent,
+        customFeeAmount,
+        hasCashback,
+        cashbackPercent,
+        cashbackFromTotal
+      });
+
+      document.getElementById('calc-fee-display').textContent = (eco.feeAmount > 0 ? '+' : '') + formatMoney(eco.feeAmount);
+      document.getElementById('calc-charged-display').textContent = formatMoney(eco.chargedTotal);
+      document.getElementById('calc-cb-display').textContent = '+' + formatMoney(eco.cashbackAmount);
+
+      const netEl = document.getElementById('calc-net-display');
+      netEl.textContent = (eco.netBenefit > 0 ? '+' : '') + formatMoney(eco.netBenefit);
+      netEl.className = `text-base font-bold px-2.5 py-0.5 rounded-xl ${eco.netBenefit >= 0 ? 'bg-mint-500 text-white' : 'bg-coral-500 text-white'}`;
+    }
+
+    function appendPayTag(text) {
+      const area = document.getElementById('modal-pay-comment');
+      const cur = area.value.trim();
+      area.value = cur ? `${cur}; ${text}` : text;
+    }
+
+    function savePaymentDetails(billId) {
+      const bill = appState.bills.find(b => b.id === billId);
+      if (!bill) return;
+
+      const paid = document.getElementById('modal-paid-toggle').checked;
+      const date = document.getElementById('modal-pay-date').value || (paid ? getTodayISO() : '');
+      const card = document.getElementById('modal-pay-card').value;
+      const comment = document.getElementById('modal-pay-comment').value.trim();
+      const feeMode = document.getElementById('modal-fee-mode').value;
+      const feePercent = parseFloat(document.getElementById('modal-fee-percent').value) || 0;
+      const customFeeAmount = feeMode === 'custom_sum' ? (parseFloat(document.getElementById('modal-fee-amount').value) || 0) : null;
+      const hasCashback = document.getElementById('modal-cb-toggle').checked;
+      const cashbackPercent = parseFloat(document.getElementById('modal-cb-percent').value) || 0;
+      const cashbackFromTotal = document.getElementById('modal-cb-from-total').checked;
+
+      const eco = calculatePaymentEconomics(bill.total, {
+        feeMode,
+        feePercent,
+        customFeeAmount,
+        hasCashback,
+        cashbackPercent,
+        cashbackFromTotal
+      });
+
+      bill.payment = {
+        paid,
+        date,
+        card,
+        comment,
+        feeMode,
+        ...eco
+      };
+
+      saveState();
+      closeBillModal();
+      renderBillsTab(document.getElementById('app-content'));
+      showToast(paid ? 'Оплата и расчёт выгоды сохранены!' : 'Расчёт и статус обновлены', '✅');
+    }
+
+    function deleteBill(billId) {
+      const idx = appState.bills.findIndex(b => b.id === billId);
+      if (idx === -1) return;
+      appState.bills.splice(idx, 1);
+      saveState();
+      closeBillModal();
+      renderBillsTab(document.getElementById('app-content'));
+      showToast('Квитанция удалена', '🗑️');
+    }
+
+    function editBillFromModal(billId) {
+      appState.editingBillId = billId;
+      closeBillModal();
+      switchTab('add');
+    }
+
+    /**
+     * =========================================================================
+     * 7. ВКЛАДКА 2: ДОБАВЛЕНИЕ И УМНЫЙ ПАРСИНГ PDF / ТЕКСТА / CSV
+     * =========================================================================
+     */
+    function renderAddTab(container) {
+      // Определяем, редактируем ли существующую квитанцию или готовим новую
+      const editingBill = appState.editingBillId
+        ? appState.bills.find(b => b.id === appState.editingBillId)
+        : null;
+
+      // Сбрасываем флаг редактирования после инициализации формы
+      appState.editingBillId = null;
+
+      const latest = appState.bills[0] || INITIAL_BILLS[INITIAL_BILLS.length - 1];
+      let nextMonth = latest ? latest.month + 1 : 12;
+      let nextYear = latest ? latest.year : 2026;
+      if (nextMonth > 12) {
+        nextMonth = 1;
+        nextYear += 1;
+      }
+
+      const defaultData = editingBill || {
+        year: nextYear,
+        month: nextMonth,
+        invoiceNumber: `05-009-0771-004-${String(nextMonth).padStart(2, '0')}${String(nextYear).slice(-2)}`,
+        dueDate: `${nextYear}-${String(nextMonth).padStart(2, '0')}-15`,
+        meters: {
+          hvs: { prev: latest?.meters?.hvs?.curr ?? 185, curr: latest?.meters?.hvs?.curr ?? 185, volume: 0 },
+          eeDay: { prev: latest?.meters?.eeDay?.curr ?? 8111, curr: latest?.meters?.eeDay?.curr ?? 8111, volume: 0 },
+          eeNight: { prev: latest?.meters?.eeNight?.curr ?? 3000, curr: latest?.meters?.eeNight?.curr ?? 3000, volume: 0 }
+        },
+        services: {
+          sewage: { volume: 0, tariff: latest?.services?.sewage?.tariff ?? 47.93, sum: 0 },
+          tko: { volume: AREA_SQM, tariff: latest?.services?.tko?.tariff ?? 7.44, sum: +(AREA_SQM * (latest?.services?.tko?.tariff ?? 7.44)).toFixed(2) },
+          hvs: { volume: 0, tariff: latest?.services?.hvs?.tariff ?? 47.78, sum: 0 },
+          maintenance: { volume: AREA_SQM, tariff: latest?.services?.maintenance?.tariff ?? 85.00, sum: +(AREA_SQM * (latest?.services?.maintenance?.tariff ?? 85.00)).toFixed(2) },
+          eeDay: { volume: 0, tariff: latest?.services?.eeDay?.tariff ?? 10.84, sum: 0 },
+          eeNight: { volume: 0, tariff: latest?.services?.eeNight?.tariff ?? 10.84, sum: 0 }
+        },
+        total: +(AREA_SQM * ((latest?.services?.tko?.tariff ?? 7.44) + (latest?.services?.maintenance?.tariff ?? 85.00))).toFixed(2),
+        payment: { paid: false, date: '', card: '', comment: '' }
+      };
+
+      const monthOptions = MONTHS_RU.map((m, i) =>
+        `<option value="${i + 1}" ${(i + 1) === defaultData.month ? 'selected' : ''}>${m}</option>`
+      ).join('');
+
+      container.innerHTML = `
+        <div class="animate-in space-y-4">
+          <!-- Блок 1: Загрузка файла (PDF / CSV / JSON) -->
+          <div class="bg-gradient-to-br from-lavender-100/80 via-white to-mint-50 rounded-card p-4 shadow-soft border border-white">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-ink-800">Загрузить файл квитанции</h2>
+                <p class="text-xs text-ink-600 mt-0.5">Поддерживается PDF «Единый платежный документ» от Парк Апрель, а также CSV/JSON</p>
+              </div>
+              <span class="text-2xl">📥</span>
+            </div>
+
+            <label class="mt-3 flex flex-col items-center justify-center w-full py-4 px-3 bg-white/90 hover:bg-white border-2 border-dashed border-lavender-500/40 rounded-2xl cursor-pointer transition">
+              <span class="text-xs font-semibold text-lavender-600">Выбрать файл (.pdf, .csv, .json)</span>
+              <span class="text-[11px] text-ink-400 mt-0.5">Распознавание работает локально на телефоне</span>
+              <input type="file" id="file-upload-input" accept=".pdf,.csv,.json,.txt" class="hidden" onchange="handleFileUpload(event)" />
+            </label>
+
+            <div class="mt-2.5 flex justify-end">
+              <button type="button" onclick="togglePasteBox()" class="text-[11px] font-semibold text-lavender-600 hover:underline">
+                Или вставить текст из квитанции вручную ▾
+              </button>
+            </div>
+
+            <div id="paste-text-box" class="hidden mt-2.5 space-y-2">
+              <textarea id="raw-receipt-text" rows="4" placeholder="Вставьте сюда скопированный текст из PDF или письма..." class="w-full bg-white border border-black/10 rounded-xl p-2.5 text-xs text-ink-800"></textarea>
+              <button type="button" onclick="parsePastedText()" class="w-full bg-lavender-500 text-white text-xs font-semibold py-2 rounded-xl">
+                Распознать текст в форму ниже
+              </button>
+            </div>
+          </div>
+
+          <!-- Блок 2: Форма квитанции -->
+          <form id="bill-form" onsubmit="saveBillForm(event)" class="bg-white rounded-card p-4 shadow-soft space-y-4">
+            <div class="flex items-center justify-between border-b border-black/[0.05] pb-3">
+              <h3 class="text-sm font-bold text-ink-800">${editingBill ? 'Редактирование квитанции' : 'Данные квитанции'}</h3>
+              <button type="button" onclick="prefillFromLatest()" class="text-[11px] font-semibold bg-mint-50 text-mint-600 px-2.5 py-1 rounded-xl">
+                ↻ Тарифы прошлого мес.
+              </button>
+            </div>
+
+            <!-- Период и номер счета -->
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-medium text-ink-600 mb-1">Месяц</label>
+                <select id="f-month" class="w-full bg-cream/70 border border-black/10 rounded-xl px-2.5 py-2 text-xs font-semibold text-ink-800">
+                  ${monthOptions}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-600 mb-1">Год</label>
+                <input type="number" id="f-year" value="${defaultData.year}" min="2020" max="2040" class="w-full bg-cream/70 border border-black/10 rounded-xl px-2.5 py-2 text-xs font-semibold text-ink-800" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ink-600 mb-1">Оплатить до</label>
+                <input type="date" id="f-due" value="${defaultData.dueDate || ''}" class="w-full bg-cream/70 border border-black/10 rounded-xl px-2 py-2 text-xs text-ink-800" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-ink-600 mb-1">Номер счёта-извещения</label>
+              <input type="text" id="f-invoice" value="${escapeHtml(defaultData.invoiceNumber || '')}" class="w-full bg-cream/70 border border-black/10 rounded-xl px-3 py-2 text-xs font-medium text-ink-800" />
+            </div>
+
+            <!-- Показания счётчиков -->
+            <div class="bg-lavender-50/60 p-3 rounded-2xl space-y-2.5">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-ink-800">Показания приборов учёта</span>
+                <span class="text-[10px] text-ink-400">Авторасчёт расхода</span>
+              </div>
+
+              <!-- ХВС -->
+              <div class="grid grid-cols-12 gap-1.5 items-center">
+                <span class="col-span-4 text-[11px] font-semibold text-ink-700">ХВС (м³)</span>
+                <input type="number" step="1" id="m-hvs-prev" value="${defaultData.meters.hvs.prev}" oninput="recalcFromMeters()" placeholder="Пред." class="col-span-3 bg-white border border-black/10 rounded-lg px-2 py-1.5 text-xs text-center" />
+                <input type="number" step="1" id="m-hvs-curr" value="${defaultData.meters.hvs.curr}" oninput="recalcFromMeters()" placeholder="Тек." class="col-span-3 bg-white border border-black/10 rounded-lg px-2 py-1.5 text-xs font-semibold text-center" />
+                <span id="m-hvs-vol" class="col-span-2 text-right text-xs font-bold text-mint-600">${defaultData.meters.hvs.volume}</span>
+              </div>
+
+              <!-- ЭЭ День -->
+              <div class="grid grid-cols-12 gap-1.5 items-center">
+                <span class="col-span-4 text-[11px] font-semibold text-ink-700">ЭЭ День</span>
+                <input type="number" step="1" id="m-eed-prev" value="${defaultData.meters.eeDay.prev}" oninput="recalcFromMeters()" placeholder="Пред." class="col-span-3 bg-white border border-black/10 rounded-lg px-2 py-1.5 text-xs text-center" />
+                <input type="number" step="1" id="m-eed-curr" value="${defaultData.meters.eeDay.curr}" oninput="recalcFromMeters()" placeholder="Тек." class="col-span-3 bg-white border border-black/10 rounded-lg px-2 py-1.5 text-xs font-semibold text-center" />
+                <span id="m-eed-vol" class="col-span-2 text-right text-xs font-bold text-mint-600">${defaultData.meters.eeDay.volume}</span>
+              </div>
+
+              <!-- ЭЭ Ночь -->
+              <div class="grid grid-cols-12 gap-1.5 items-center">
+                <span class="col-span-4 text-[11px] font-semibold text-ink-700">ЭЭ Ночь</span>
+                <input type="number" step="1" id="m-een-prev" value="${defaultData.meters.eeNight.prev}" oninput="recalcFromMeters()" placeholder="Пред." class="col-span-3 bg-white border border-black/10 rounded-lg px-2 py-1.5 text-xs text-center" />
+                <input type="number" step="1" id="m-een-curr" value="${defaultData.meters.eeNight.curr}" oninput="recalcFromMeters()" placeholder="Тек." class="col-span-3 bg-white border border-black/10 rounded-lg px-2 py-1.5 text-xs font-semibold text-center" />
+                <span id="m-een-vol" class="col-span-2 text-right text-xs font-bold text-mint-600">${defaultData.meters.eeNight.volume}</span>
+              </div>
+            </div>
+
+            <!-- Тарифы и начисления -->
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold text-ink-800">Тарифы и суммы начислений</div>
+              ${renderServiceInputRow('sewage', 'Водоотведение (м³)', defaultData.services.sewage)}
+              ${renderServiceInputRow('hvs', 'ХВС (м³)', defaultData.services.hvs)}
+              ${renderServiceInputRow('eeDay', 'ЭЭ День (кВт)', defaultData.services.eeDay)}
+              ${renderServiceInputRow('eeNight', 'ЭЭ Ночь (кВт)', defaultData.services.eeNight)}
+              ${renderServiceInputRow('tko', 'Вывоз ТКО (м²)', defaultData.services.tko)}
+              ${renderServiceInputRow('maintenance', 'Содержание (м²)', defaultData.services.maintenance)}
+            </div>
+
+            <!-- Итого -->
+            <div class="bg-mint-50 p-3.5 rounded-2xl flex items-center justify-between">
+              <span class="text-xs font-bold text-ink-800">Итого к оплате за период:</span>
+              <div class="flex items-center gap-1">
+                <input type="number" step="0.01" id="f-total" value="${defaultData.total}" class="w-28 text-right bg-white border border-mint-200 rounded-xl px-2.5 py-1.5 text-sm font-bold text-mint-600" />
+                <span class="text-sm font-bold text-mint-600">₽</span>
+              </div>
+            </div>
+
+            <!-- Скрытые поля для сохранения статуса оплаты при редактировании -->
+            <input type="hidden" id="f-paid" value="${defaultData.payment?.paid ? '1' : '0'}" />
+            <input type="hidden" id="f-pay-date" value="${defaultData.payment?.date || ''}" />
+            <input type="hidden" id="f-pay-card" value="${escapeHtml(defaultData.payment?.card || '')}" />
+            <input type="hidden" id="f-pay-comment" value="${escapeHtml(defaultData.payment?.comment || '')}" />
+            <input type="hidden" id="f-fee-mode" value="${defaultData.payment?.feeMode || 'app'}" />
+            <input type="hidden" id="f-fee-pct" value="${defaultData.payment?.feePercent ?? 1.4}" />
+            <input type="hidden" id="f-has-cb" value="${defaultData.payment?.hasCashback ? '1' : '0'}" />
+            <input type="hidden" id="f-cb-pct" value="${defaultData.payment?.cashbackPercent ?? 6}" />
+            <input type="hidden" id="f-cb-from-total" value="${defaultData.payment?.cashbackFromTotal !== false ? '1' : '0'}" />
+
+            <button type="submit" class="w-full bg-mint-500 hover:bg-mint-600 active:scale-[0.99] transition text-white font-bold text-sm py-3.5 rounded-2xl shadow-soft">
+              Сохранить квитанцию
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderServiceInputRow(key, label, srv) {
+      return `
+        <div class="grid grid-cols-12 gap-1.5 items-center bg-cream/60 p-2 rounded-xl">
+          <div class="col-span-4 text-[11px] font-medium text-ink-800 leading-tight">${label}</div>
+          <div class="col-span-2">
+            <input type="number" step="0.01" id="s-${key}-vol" value="${srv.volume}" oninput="recalcServiceRow('${key}')" title="Объём" class="w-full bg-white border border-black/10 rounded-lg px-1.5 py-1 text-[11px] text-center" />
+          </div>
+          <div class="col-span-3">
+            <input type="number" step="0.01" id="s-${key}-tar" value="${srv.tariff}" oninput="recalcServiceRow('${key}')" title="Тариф" class="w-full bg-white border border-black/10 rounded-lg px-1.5 py-1 text-[11px] text-center" />
+          </div>
+          <div class="col-span-3">
+            <input type="number" step="0.01" id="s-${key}-sum" value="${srv.sum}" oninput="recalcTotalOnly()" title="Сумма" class="w-full bg-white border border-black/10 rounded-lg px-1.5 py-1 text-[11px] font-bold text-right text-ink-800" />
+          </div>
+        </div>
+      `;
+    }
+
+    function recalcFromMeters() {
+      const hvsPrev = parseFloat(document.getElementById('m-hvs-prev').value) || 0;
+      const hvsCurr = parseFloat(document.getElementById('m-hvs-curr').value) || 0;
+      const hvsVol = Math.max(0, +(hvsCurr - hvsPrev).toFixed(3));
+      document.getElementById('m-hvs-vol').textContent = hvsVol;
+
+      const eedPrev = parseFloat(document.getElementById('m-eed-prev').value) || 0;
+      const eedCurr = parseFloat(document.getElementById('m-eed-curr').value) || 0;
+      const eedVol = Math.max(0, +(eedCurr - eedPrev).toFixed(3));
+      document.getElementById('m-eed-vol').textContent = eedVol;
+
+      const eenPrev = parseFloat(document.getElementById('m-een-prev').value) || 0;
+      const eenCurr = parseFloat(document.getElementById('m-een-curr').value) || 0;
+      const eenVol = Math.max(0, +(eenCurr - eenPrev).toFixed(3));
+      document.getElementById('m-een-vol').textContent = eenVol;
+
+      // Подставляем расходы в услуги ХВС, Водоотведение и ЭЭ
+      document.getElementById('s-hvs-vol').value = hvsVol;
+      document.getElementById('s-sewage-vol').value = hvsVol;
+      document.getElementById('s-eeDay-vol').value = eedVol;
+      document.getElementById('s-eeNight-vol').value = eenVol;
+
+      ['hvs', 'sewage', 'eeDay', 'eeNight'].forEach(recalcServiceRow);
+    }
+
+    function recalcServiceRow(key) {
+      const vol = parseFloat(document.getElementById(`s-${key}-vol`).value) || 0;
+      const tar = parseFloat(document.getElementById(`s-${key}-tar`).value) || 0;
+      const sum = +(vol * tar).toFixed(2);
+      document.getElementById(`s-${key}-sum`).value = sum;
+      recalcTotalOnly();
+    }
+
+    function recalcTotalOnly() {
+      const keys = ['sewage', 'tko', 'hvs', 'maintenance', 'eeDay', 'eeNight'];
+      const total = keys.reduce((acc, k) => {
+        return acc + (parseFloat(document.getElementById(`s-${k}-sum`).value) || 0);
+      }, 0);
+      document.getElementById('f-total').value = total.toFixed(2);
+    }
+
+    function prefillFromLatest() {
+      const latest = appState.bills[0];
+      if (!latest) return;
+      document.getElementById('m-hvs-prev').value = latest.meters.hvs.curr;
+      document.getElementById('m-eed-prev').value = latest.meters.eeDay.curr;
+      document.getElementById('m-een-prev').value = latest.meters.eeNight.curr;
+
+      ['sewage', 'tko', 'hvs', 'maintenance', 'eeDay', 'eeNight'].forEach(k => {
+        document.getElementById(`s-${k}-tar`).value = latest.services[k].tariff;
+      });
+      document.getElementById('s-tko-vol').value = AREA_SQM;
+      document.getElementById('s-maintenance-vol').value = AREA_SQM;
+      recalcServiceRow('tko');
+      recalcServiceRow('maintenance');
+      recalcFromMeters();
+      showToast('Тарифы и предыдущие показания подставлены', '↻');
+    }
+
+    function togglePasteBox() {
+      document.getElementById('paste-text-box').classList.toggle('hidden');
+    }
+
+    function saveBillForm(e) {
+      e.preventDefault();
+      const month = parseInt(document.getElementById('f-month').value, 10);
+      const year = parseInt(document.getElementById('f-year').value, 10);
+      const id = `${year}-${String(month).padStart(2, '0')}`;
+      const total = parseFloat(document.getElementById('f-total').value) || 0;
+
+      const basePayment = {
+        paid: document.getElementById('f-paid').value === '1',
+        date: document.getElementById('f-pay-date').value,
+        card: document.getElementById('f-pay-card').value,
+        comment: document.getElementById('f-pay-comment').value,
+        feeMode: document.getElementById('f-fee-mode').value || 'app',
+        feePercent: parseFloat(document.getElementById('f-fee-pct').value) || 0,
+        hasCashback: document.getElementById('f-has-cb').value === '1',
+        cashbackPercent: parseFloat(document.getElementById('f-cb-pct').value) || 6,
+        cashbackFromTotal: document.getElementById('f-cb-from-total').value === '1'
+      };
+      const eco = calculatePaymentEconomics(total, basePayment);
+
+      const newBill = {
+        id,
+        year,
+        month,
+        invoiceNumber: document.getElementById('f-invoice').value.trim(),
+        dueDate: document.getElementById('f-due').value,
+        meters: {
+          hvs: {
+            prev: parseFloat(document.getElementById('m-hvs-prev').value) || 0,
+            curr: parseFloat(document.getElementById('m-hvs-curr').value) || 0,
+            volume: parseFloat(document.getElementById('m-hvs-vol').textContent) || 0
+          },
+          eeDay: {
+            prev: parseFloat(document.getElementById('m-eed-prev').value) || 0,
+            curr: parseFloat(document.getElementById('m-eed-curr').value) || 0,
+            volume: parseFloat(document.getElementById('m-eed-vol').textContent) || 0
+          },
+          eeNight: {
+            prev: parseFloat(document.getElementById('m-een-prev').value) || 0,
+            curr: parseFloat(document.getElementById('m-een-curr').value) || 0,
+            volume: parseFloat(document.getElementById('m-een-vol').textContent) || 0
+          }
+        },
+        services: {
+          sewage: readServiceFromForm('sewage', 'Водоотведение', 'м³'),
+          tko: readServiceFromForm('tko', 'Вывоз ТКО', 'м²'),
+          hvs: readServiceFromForm('hvs', 'Холодное водоснабжение', 'м³'),
+          maintenance: readServiceFromForm('maintenance', 'Содержание и ремонт', 'м²'),
+          eeDay: readServiceFromForm('eeDay', 'Электроэнергия День', 'кВт·ч'),
+          eeNight: readServiceFromForm('eeNight', 'Электроэнергия Ночь', 'кВт·ч')
+        },
+        total,
+        payment: {
+          ...basePayment,
+          ...eco
+        }
+      };
+
+      const existingIdx = appState.bills.findIndex(b => b.id === id);
+      if (existingIdx !== -1) {
+        if (!newBill.payment.date && appState.bills[existingIdx].payment?.paid) {
+          newBill.payment = appState.bills[existingIdx].payment;
+        }
+        appState.bills[existingIdx] = newBill;
+      } else {
+        appState.bills.push(newBill);
+      }
+
+      saveState();
+      showToast(`Квитанция за ${getMonthTitle(month, year)} сохранена!`, '🎉');
+      switchTab('bills');
+    }
+
+    function readServiceFromForm(key, name, unit) {
+      return {
+        name,
+        unit,
+        volume: parseFloat(document.getElementById(`s-${key}-vol`).value) || 0,
+        tariff: parseFloat(document.getElementById(`s-${key}-tar`).value) || 0,
+        sum: parseFloat(document.getElementById(`s-${key}-sum`).value) || 0
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 8. УМНЫЙ ЛОКАЛЬНЫЙ ПАРСЕР PDF / ТЕКСТА / CSV / JSON
+     * =========================================================================
+     */
+    async function handleFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const fileName = file.name.toLowerCase();
+      try {
+        if (fileName.endsWith('.json')) {
+          const text = await file.text();
+          importJsonData(text);
+        } else if (fileName.endsWith('.csv')) {
+          const text = await file.text();
+          parseCsvData(text);
+        } else if (fileName.endsWith('.pdf')) {
+          showToast('Читаю PDF-квитанцию...', '⏳');
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          let fullText = '';
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const content = await page.getTextContent();
+            const strings = content.items.map(item => item.str);
+            fullText += strings.join(' ') + '\n';
+          }
+          parseParkAprelText(fullText);
+        } else {
+          const text = await file.text();
+          parseParkAprelText(text);
+        }
+      } catch (err) {
+        console.error('Ошибка обработки файла:', err);
+        showToast('Не удалось прочитать файл. Попробуйте вставить текст или заполнить вручную.', '⚠️');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function parsePastedText() {
+      const text = document.getElementById('raw-receipt-text').value;
+      if (!text.trim()) {
+        showToast('Вставьте текст квитанции в поле выше', '⚠️');
+        return;
+      }
+      parseParkAprelText(text);
+    }
+
+    /**
+     * Специализированный парсер структуры ЕПД кооператива «Парк Апрель»
+     */
+    function parseParkAprelText(rawText) {
+      // Нормализуем пробелы
+      const text = rawText.replace(/\u00A0/g, ' ').replace(/\s+/g, ' ');
+
+      // 1. Номер счёта-извещения (формат 05-009-0771-004-1126)
+      const invMatch = text.match(/05-009-\d{4}-\d{3}-(\d{2})(\d{2})/);
+      let month = null;
+      let year = null;
+      if (invMatch) {
+        document.getElementById('f-invoice').value = invMatch[0];
+        month = parseInt(invMatch[1], 10);
+        year = 2000 + parseInt(invMatch[2], 10);
+      }
+
+      // Альтернативный поиск расчетного периода: "Расчетный период 11 2026"
+      if (!month || !year) {
+        const periodMatch = text.match(/Расчетный период\s+(\d{1,2})\s+(20\d{2})/i);
+        if (periodMatch) {
+          month = parseInt(periodMatch[1], 10);
+          year = parseInt(periodMatch[2], 10);
+        }
+      }
+
+      if (month && month >= 1 && month <= 12) {
+        document.getElementById('f-month').value = month;
+      }
+      if (year) {
+        document.getElementById('f-year').value = year;
+        if (month) {
+          let dueM = month + 1;
+          let dueY = year;
+          if (dueM > 12) { dueM = 1; dueY += 1; }
+          document.getElementById('f-due').value = `${dueY}-${String(dueM).padStart(2, '0')}-15`;
+        }
+      }
+
+      // 2. Показания счётчиков в отрывном бланке (ХВС ИПУ 707070707 185, Ночь 39958413-19 3 000, День 39958413-19 8 111)
+      const parseNum = (str) => parseFloat(String(str).replace(/\s+/g, '').replace(',', '.'));
+
+      const hvsMeterMatch = text.match(/707070707\s+([\d\s.,]+)/);
+      if (hvsMeterMatch) {
+        const val = Math.round(parseNum(hvsMeterMatch[1]));
+        if (!isNaN(val)) document.getElementById('m-hvs-curr').value = val;
+      }
+
+      const nightMeterMatch = text.match(/\(Ночь\)\s+39958413-19\s+([\d\s.,]+)/i);
+      if (nightMeterMatch) {
+        const val = Math.round(parseNum(nightMeterMatch[1]));
+        if (!isNaN(val)) document.getElementById('m-een-curr').value = val;
+      }
+
+      const dayMeterMatch = text.match(/\(День\)\s+39958413-19\s+([\d\s.,]+)/i);
+      if (dayMeterMatch) {
+        const val = Math.round(parseNum(dayMeterMatch[1]));
+        if (!isNaN(val)) document.getElementById('m-eed-curr').value = val;
+      }
+
+      // 3. Парсинг строк таблицы услуг (объем, тариф, начислено)
+      const servicePatterns = [
+        { key: 'sewage', regex: /Водоотведение[^\d]+[\d\s.,]+\s+м3\s+([\d.,]+)\s+([\d.,]+)\s+([\d\s.,]+)/i },
+        { key: 'tko', regex: /вывозу ТКО[^\d]+[\d\s.,]+\s+м2\s+([\d.,]+)\s+([\d.,]+)\s+([\d\s.,]+)/i },
+        { key: 'hvs', regex: /Холодное водоснабжение[^\d]+[\d\s.,]+\s+м3\s+([\d.,]+)\s+([\d.,]+)\s+([\d\s.,]+)/i },
+        { key: 'maintenance', regex: /текущий ремонт[^\d]+[\d\s.,]+\s+м2\s+([\d.,]+)\s+([\d.,]+)\s+(?:0[.,]00\s+)?([\d\s.,]+)/i },
+        { key: 'eeDay', regex: /Электроэнергия День[^\d]+[\d\s.,]+\s+кВт\s+([\d.,]+)\s+([\d.,]+)\s+(?:0[.,]00\s+)?([\d\s.,]+)/i },
+        { key: 'eeNight', regex: /Электроэнергия Ночь[^\d]+[\d\s.,]+\s+кВт\s+([\d.,]+)\s+([\d.,]+)\s+(?:0[.,]00\s+)?([\d\s.,]+)/i }
+      ];
+
+      let matchedServices = 0;
+      servicePatterns.forEach(({ key, regex }) => {
+        const m = text.match(regex);
+        if (m) {
+          const vol = parseNum(m[1]);
+          const tar = parseNum(m[2]);
+          let sum = parseNum(m[3]);
+          // Если в PDF столбцы 0,00 и сумма склеились, пересчитаем произведение
+          if (isNaN(sum) || Math.abs(sum - vol * tar) > 5) {
+            sum = +(vol * tar).toFixed(2);
+          }
+          document.getElementById(`s-${key}-vol`).value = vol;
+          document.getElementById(`s-${key}-tar`).value = tar;
+          document.getElementById(`s-${key}-sum`).value = sum.toFixed(2);
+          matchedServices++;
+        }
+      });
+
+      // Подтягиваем предыдущие показания из предыдущего месяца в базе, если он есть
+      if (month && year) {
+        const prevM = month === 1 ? 12 : month - 1;
+        const prevY = month === 1 ? year - 1 : year;
+        const prevBill = appState.bills.find(b => b.year === prevY && b.month === prevM);
+        if (prevBill) {
+          document.getElementById('m-hvs-prev').value = prevBill.meters.hvs.curr;
+          document.getElementById('m-eed-prev').value = prevBill.meters.eeDay.curr;
+          document.getElementById('m-een-prev').value = prevBill.meters.eeNight.curr;
+
+          // 4. Бонус: автоматическая отметка оплаты предыдущего месяца из строки "дата последней оплаты"
+          const lastPayDateMatch = text.match(/дата последней оплаты\)\s*:?\s*(\d{2})\.(\d{2})\.(\d{2,4})/i);
+          if (lastPayDateMatch && !prevBill.payment?.paid) {
+            const d = lastPayDateMatch[1];
+            const mo = lastPayDateMatch[2];
+            const yr = lastPayDateMatch[3].length === 2 ? '20' + lastPayDateMatch[3] : lastPayDateMatch[3];
+            prevBill.payment = {
+              paid: true,
+              date: `${yr}-${mo}-${d}`,
+              card: prevBill.payment?.card || '',
+              comment: `Автоотметка по ЕПД за ${getMonthTitle(month, year)}`
+            };
+            saveState();
+          }
+        }
+      }
+
+      // Пересчитываем разницу показаний и общую сумму
+      const hvsPrev = parseFloat(document.getElementById('m-hvs-prev').value) || 0;
+      const hvsCurr = parseFloat(document.getElementById('m-hvs-curr').value) || 0;
+      document.getElementById('m-hvs-vol').textContent = Math.max(0, hvsCurr - hvsPrev);
+
+      const eedPrev = parseFloat(document.getElementById('m-eed-prev').value) || 0;
+      const eedCurr = parseFloat(document.getElementById('m-eed-curr').value) || 0;
+      document.getElementById('m-eed-vol').textContent = Math.max(0, eedCurr - eedPrev);
+
+      const eenPrev = parseFloat(document.getElementById('m-een-prev').value) || 0;
+      const eenCurr = parseFloat(document.getElementById('m-een-curr').value) || 0;
+      document.getElementById('m-een-vol').textContent = Math.max(0, eenCurr - eenPrev);
+
+      recalcTotalOnly();
+
+      if (matchedServices > 0 || invMatch) {
+        showToast(`Распознано услуг: ${matchedServices} из 6. Проверьте форму и нажмите «Сохранить»!`, '🤖');
+      } else {
+        showToast('Не удалось найти стандартные строки ЕПД в файле. Проверьте поля вручную.', '⚠️');
+      }
+    }
+
+    /**
+     * Простой парсер CSV (ожидает колонки: Месяц;Год;Сумма;Статус;ДатаОплаты;Карта;Комментарий)
+     */
+    function parseCsvData(csvText) {
+      const lines = csvText.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) {
+        showToast('CSV-файл пуст или содержит только заголовок', '⚠️');
+        return;
+      }
+      const sep = lines[0].includes(';') ? ';' : ',';
+      let imported = 0;
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+        const month = parseInt(cols[0], 10);
+        const year = parseInt(cols[1], 10);
+        const total = parseFloat((cols[2] || '0').replace(',', '.'));
+        if (!month || !year || isNaN(total)) continue;
+
+        const id = `${year}-${String(month).padStart(2, '0')}`;
+        const paid = /да|оплач|1|true/i.test(cols[3] || '');
+        const payDate = cols[4] || '';
+        const card = cols[5] || '';
+        const comment = cols[6] || '';
+
+        const existing = appState.bills.find(b => b.id === id);
+        if (existing) {
+          existing.total = total;
+          existing.payment = { paid, date: payDate, card, comment };
+        } else {
+          appState.bills.push({
+            id,
+            year,
+            month,
+            invoiceNumber: `CSV-${id}`,
+            dueDate: '',
+            meters: { hvs: { prev: 0, curr: 0, volume: 0 }, eeDay: { prev: 0, curr: 0, volume: 0 }, eeNight: { prev: 0, curr: 0, volume: 0 } },
+            services: {
+              sewage: { name: 'Водоотведение', unit: 'м³', volume: 0, tariff: 0, sum: 0 },
+              tko: { name: 'Вывоз ТКО', unit: 'м²', volume: AREA_SQM, tariff: 0, sum: 0 },
+              hvs: { name: 'Холодное водоснабжение', unit: 'м³', volume: 0, tariff: 0, sum: 0 },
+              maintenance: { name: 'Содержание и ремонт', unit: 'м²', volume: AREA_SQM, tariff: 0, sum: total },
+              eeDay: { name: 'Электроэнергия День', unit: 'кВт·ч', volume: 0, tariff: 0, sum: 0 },
+              eeNight: { name: 'Электроэнергия Ночь', unit: 'кВт·ч', volume: 0, tariff: 0, sum: 0 }
+            },
+            total,
+            payment: { paid, date: payDate, card, comment }
+          });
+        }
+        imported++;
+      }
+
+      if (imported > 0) {
+        saveState();
+        showToast(`Импортировано записей из CSV: ${imported}`, '📊');
+        switchTab('bills');
+      } else {
+        showToast('Не удалось распознать строки в CSV', '⚠️');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. ВКЛАДКА 3: ДИНАМИКА, ВЫГОДА ПО МЕСЯЦАМ И РОСТ ТАРИФОВ
+     * =========================================================================
+     */
+    function setBenefitYearFilter(yearVal) {
+      appState.selectedBenefitYear = yearVal;
+      renderAnalyticsTab(document.getElementById('app-content'));
+    }
+
+    function renderAnalyticsTab(container) {
+      const sortedAsc = [...appState.bills].sort((a, b) => (a.year * 12 + a.month) - (b.year * 12 + b.month));
+      const first = sortedAsc[0];
+      const last = sortedAsc[sortedAsc.length - 1];
+
+      // Доступные годы для фильтра выгоды
+      const years = [...new Set(appState.bills.map(b => b.year))].sort((a, b) => b - a);
+      const filteredBenefitBills = appState.selectedBenefitYear === 'all'
+        ? appState.bills
+        : appState.bills.filter(b => String(b.year) === String(appState.selectedBenefitYear));
+
+      const stats = getTotalBenefitStats(appState.selectedBenefitYear);
+      const sumFees = stats.totalFees;
+      const sumCashback = stats.totalCashback;
+      const sumNetBenefit = stats.totalNetBenefit;
+
+      const yearButtons = [
+        `<button onclick="setBenefitYearFilter('all')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold ${appState.selectedBenefitYear === 'all' ? 'bg-ink-800 text-white' : 'bg-cream text-ink-600'}">Весь период</button>`,
+        ...years.map(y => `<button onclick="setBenefitYearFilter('${y}')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold ${String(appState.selectedBenefitYear) === String(y) ? 'bg-ink-800 text-white' : 'bg-cream text-ink-600'}">${y} г.</button>`)
+      ].join('');
+
+      const benefitRowsHtml = filteredBenefitBills.map(b => {
+        const eco = calculatePaymentEconomics(b.total, b.payment);
+        const mExtra = getMonthExpensesBreakdown(b.id);
+        const extraCb = +(mExtra.totalCashback - (b.payment?.paid ? eco.cashbackAmount : 0)).toFixed(2);
+        const monthTotalCb = +(eco.cashbackAmount + extraCb).toFixed(2);
+        const monthNetBenefit = +(monthTotalCb - eco.feeAmount).toFixed(2);
+        const isPaid = b.payment?.paid;
+        const netSign = monthNetBenefit > 0 ? '+' : '';
+        const netClass = monthNetBenefit >= 0 ? 'text-mint-600' : 'text-coral-600';
+
+        return `
+          <div onclick="openBillModal('${b.id}')" class="py-2.5 border-b border-black/[0.04] last:border-none flex items-center justify-between gap-2 cursor-pointer active:bg-cream/50 rounded-lg px-1">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-ink-800 flex items-center gap-1.5">
+                <span>${MONTHS_RU[b.month - 1]} ${b.year}</span>
+                ${!isPaid ? '<span class="text-[9px] bg-coral-100 text-coral-600 px-1.5 py-0.5 rounded-md font-semibold">план ЕПД</span>' : ''}
+              </div>
+              <div class="text-[11px] text-ink-400 mt-0.5">
+                ЕПД: ${formatMoney(b.total)} · Ком.: ${formatMoney(eco.feeAmount)}
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-bold ${netClass}">${netSign}${formatMoney(monthNetBenefit)}</div>
+              <div class="text-[10px] text-ink-500">
+                ${monthTotalCb > 0 ? `Кэшбэк всего: +${formatMoney(monthTotalCb)}` : 'Без кэшбэка'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const filters = [
+        { id: 'grand_total', label: 'Все траты (ЕПД+Газ+Инет+Связь+ТВ)' },
+        { id: 'total', label: 'Только ЕПД (₽)' },
+        { id: 'ee', label: 'Электроэнергия' },
+        { id: 'water', label: 'ХВС + Стоки' },
+        { id: 'tko', label: 'Вывоз ТКО' },
+        { id: 'maintenance', label: 'Содержание' }
+      ];
+
+      const filterChips = filters.map(f => {
+        const active = appState.selectedChartFilter === f.id;
+        return `
+          <button onclick="setChartFilter('${f.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-mint-500 text-white shadow-xs' : 'bg-white text-ink-600 border border-black/[0.05]'}">
+            ${f.label}
+          </button>
+        `;
+      }).join('');
+
+      const tariffItems = [
+        { key: 'eeDay', label: 'Электроэнергия (День/Ночь)', unit: 'кВт·ч' },
+        { key: 'hvs', label: 'Холодное водоснабжение', unit: 'м³' },
+        { key: 'sewage', label: 'Водоотведение', unit: 'м³' },
+        { key: 'tko', label: 'Вывоз ТКО', unit: 'м²' },
+        { key: 'maintenance', label: 'Членский взнос (содержание)', unit: 'м²' }
+      ];
+
+      let tariffRowsHtml = '';
+      if (first && last) {
+        tariffItems.forEach(item => {
+          const tStart = first.services[item.key]?.tariff || 0;
+          const tEnd = last.services[item.key]?.tariff || 0;
+          const diff = tEnd - tStart;
+          const pct = tStart > 0 ? (diff / tStart) * 100 : 0;
+
+          let badge = `<span class="text-[11px] font-semibold text-ink-400 bg-cream px-2 py-0.5 rounded-lg">Без изм.</span>`;
+          if (diff > 0.001) {
+            badge = `<span class="text-[11px] font-bold text-coral-600 bg-coral-50 px-2 py-0.5 rounded-lg">+${pct.toFixed(1).replace('.', ',')}%</span>`;
+          } else if (diff < -0.001) {
+            badge = `<span class="text-[11px] font-bold text-mint-600 bg-mint-50 px-2 py-0.5 rounded-lg">${pct.toFixed(1).replace('.', ',')}%</span>`;
+          }
+
+          tariffRowsHtml += `
+            <div class="py-2.5 border-b border-black/[0.04] last:border-none flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold text-ink-800">${item.label}</div>
+                <div class="text-[11px] text-ink-400 mt-0.5">
+                  ${formatNumber(tStart, 2)} ₽ → <strong class="text-ink-800">${formatNumber(tEnd, 2)} ₽</strong> / ${item.unit}
+                </div>
+              </div>
+              <div>${badge}</div>
+            </div>
+          `;
+        });
+      }
+
+      container.innerHTML = `
+        <div class="animate-in space-y-4">
+          <!-- Сводный блок: Выгода и кэшбэк по месяцам -->
+          <div class="bg-white rounded-card p-4 shadow-soft space-y-3 border border-mint-100">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-ink-800">💰 Выгода и кэшбэк по месяцам</h3>
+              <div class="flex gap-1">${yearButtons}</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-mint-50 p-2.5 rounded-2xl">
+                <div class="text-[10px] text-ink-600">Кэшбэк всего</div>
+                <div class="text-xs font-bold text-mint-600 mt-0.5">+${formatMoney(sumCashback)}</div>
+              </div>
+              <div class="bg-coral-50 p-2.5 rounded-2xl">
+                <div class="text-[10px] text-ink-600">Комиссии всего</div>
+                <div class="text-xs font-bold text-coral-600 mt-0.5">${formatMoney(sumFees)}</div>
+              </div>
+              <div class="${sumNetBenefit >= 0 ? 'bg-mint-100/80' : 'bg-coral-100/80'} p-2.5 rounded-2xl">
+                <div class="text-[10px] font-semibold text-ink-700">Чистая выгода</div>
+                <div class="text-xs font-bold ${sumNetBenefit >= 0 ? 'text-mint-600' : 'text-coral-600'} mt-0.5">
+                  ${sumNetBenefit > 0 ? '+' : ''}${formatMoney(sumNetBenefit)}
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              ${benefitRowsHtml || '<p class="text-xs text-ink-400 text-center py-2">Нет данных за выбранный год</p>'}
+            </div>
+          </div>
+
+          <!-- Фильтры графика -->
+          <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            ${filterChips}
+          </div>
+
+          <!-- Карточка с графиком -->
+          <div class="bg-white rounded-card p-4 shadow-soft">
+            <div class="flex items-center justify-between mb-3">
+              <h3 id="chart-title" class="text-sm font-bold text-ink-800">Динамика начислений</h3>
+              <span id="chart-subtitle" class="text-[11px] text-ink-400">в рублях</span>
+            </div>
+            <div class="relative w-full h-56">
+              <canvas id="dynamics-chart"></canvas>
+            </div>
+            <div id="resource-summary-strip" class="mt-3 pt-3 border-t border-black/[0.04] grid grid-cols-2 gap-2 text-center">
+              <!-- Заполняется скриптом -->
+            </div>
+          </div>
+
+          <!-- Таблица изменения тарифов -->
+          <div class="bg-white rounded-card p-4 shadow-soft">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-ink-800">Изменение тарифов</h3>
+              <span class="text-[11px] text-ink-400">
+                ${first && last ? `${MONTHS_RU[first.month - 1].slice(0, 3)} → ${MONTHS_RU[last.month - 1].slice(0, 3)} ${last.year}` : ''}
+              </span>
+            </div>
+            <div>${tariffRowsHtml}</div>
+          </div>
+        </div>
+      `;
+
+      renderDynamicsChart();
+    }
+
+    function setChartFilter(filterId) {
+      appState.selectedChartFilter = filterId;
+      renderAnalyticsTab(document.getElementById('app-content'));
+    }
+
+    function renderDynamicsChart() {
+      const canvas = document.getElementById('dynamics-chart');
+      if (!canvas || !window.Chart) return;
+      const ctx = canvas.getContext('2d');
+
+      if (activeChart) {
+        activeChart.destroy();
+        activeChart = null;
+      }
+
+      const sortedAsc = [...appState.bills].sort((a, b) => (a.year * 12 + a.month) - (b.year * 12 + b.month));
+      const labels = sortedAsc.map(b => `${MONTHS_RU[b.month - 1].slice(0, 3)} ${String(b.year).slice(-2)}`);
+      const filter = appState.selectedChartFilter || 'grand_total';
+
+      let titleText = 'Динамика начислений';
+      let subText = 'в рублях';
+      let datasets = [];
+      let stripHtml = '';
+
+      if (filter === 'grand_total') {
+        titleText = 'Все домашние траты по месяцам';
+        subText = 'ЕПД + Газ + Интернет + Связь + ТВ';
+        const epdVals = sortedAsc.map(b => b.total);
+        const gasVals = sortedAsc.map(b => getMonthExpensesBreakdown(b.id).gasSum);
+        const inetVals = sortedAsc.map(b => getMonthExpensesBreakdown(b.id).inetSum);
+        const mobileVals = sortedAsc.map(b => getMonthExpensesBreakdown(b.id).mobileSum);
+        const subsVals = sortedAsc.map(b => getMonthExpensesBreakdown(b.id).subsSum);
+        const grandVals = sortedAsc.map(b => getMonthExpensesBreakdown(b.id).grandTotal);
+
+        datasets = [
+          { label: 'ЕПД (₽)', data: epdVals, backgroundColor: '#3D9970', borderRadius: 4 },
+          { label: 'Газ (₽)', data: gasVals, backgroundColor: '#6C63B5', borderRadius: 4 },
+          { label: 'Интернет (₽)', data: inetVals, backgroundColor: '#38BDF8', borderRadius: 4 },
+          { label: 'Связь (₽)', data: mobileVals, backgroundColor: '#F59E0B', borderRadius: 4 },
+          { label: 'ТВ-подписки (₽)', data: subsVals, backgroundColor: '#E06D53', borderRadius: 4 }
+        ];
+        const avgGrand = grandVals.reduce((a, b) => a + b, 0) / (grandVals.length || 1);
+        const maxGrand = Math.max(...grandVals);
+        stripHtml = `
+          <div class="bg-mint-50 p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Средние общие траты</div>
+            <div class="text-xs font-bold text-mint-600">${formatMoney(avgGrand)}</div>
+          </div>
+          <div class="bg-lavender-50 p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Максимум за месяц</div>
+            <div class="text-xs font-bold text-lavender-600">${formatMoney(maxGrand)}</div>
+          </div>
+        `;
+      } else if (filter === 'total') {
+        const values = sortedAsc.map(b => b.total);
+        datasets = [{
+          label: 'Итого к оплате (₽)',
+          data: values,
+          backgroundColor: '#3D9970',
+          borderRadius: 10,
+          barThickness: 26
+        }];
+        const minVal = Math.min(...values);
+        const maxVal = Math.max(...values);
+        stripHtml = `
+          <div class="bg-mint-50 p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Минимум</div>
+            <div class="text-xs font-bold text-mint-600">${formatMoney(minVal)}</div>
+          </div>
+          <div class="bg-coral-50 p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Максимум</div>
+            <div class="text-xs font-bold text-coral-600">${formatMoney(maxVal)}</div>
+          </div>
+        `;
+      } else if (filter === 'ee') {
+        titleText = 'Электроэнергия (День + Ночь)';
+        subText = 'сумма в рублях';
+        const daySums = sortedAsc.map(b => b.services.eeDay?.sum || 0);
+        const nightSums = sortedAsc.map(b => b.services.eeNight?.sum || 0);
+        const totalKwh = sortedAsc.map(b => (b.services.eeDay?.volume || 0) + (b.services.eeNight?.volume || 0));
+        datasets = [
+          { label: 'День (₽)', data: daySums, backgroundColor: '#6C63B5', borderRadius: 6 },
+          { label: 'Ночь (₽)', data: nightSums, backgroundColor: '#BCE3D1', borderRadius: 6 }
+        ];
+        const avgKwh = totalKwh.reduce((a, b) => a + b, 0) / (totalKwh.length || 1);
+        stripHtml = `
+          <div class="bg-lavender-50 p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Средний расход</div>
+            <div class="text-xs font-bold text-lavender-600">${Math.round(avgKwh)} кВт·ч / мес.</div>
+          </div>
+          <div class="bg-cream p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Тариф вырос на</div>
+            <div class="text-xs font-bold text-coral-600">+22,6% (8,84 → 10,84 ₽)</div>
+          </div>
+        `;
+      } else if (filter === 'water') {
+        titleText = 'ХВС и Водоотведение';
+        subText = 'сумма в рублях';
+        datasets = [
+          { label: 'ХВС (₽)', data: sortedAsc.map(b => b.services.hvs?.sum || 0), backgroundColor: '#3D9970', borderRadius: 6 },
+          { label: 'Водоотведение (₽)', data: sortedAsc.map(b => b.services.sewage?.sum || 0), backgroundColor: '#6C63B5', borderRadius: 6 }
+        ];
+        const vols = sortedAsc.map(b => b.services.hvs?.volume || 0);
+        const avgM3 = vols.reduce((a, b) => a + b, 0) / (vols.length || 1);
+        stripHtml = `
+          <div class="bg-mint-50 p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Средний расход воды</div>
+            <div class="text-xs font-bold text-mint-600">${formatNumber(avgM3, 1)} м³ / мес.</div>
+          </div>
+          <div class="bg-cream p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Комплект (ХВС+Сток)</div>
+            <div class="text-xs font-bold text-ink-800">95,71 ₽ за 1 м³</div>
+          </div>
+        `;
+      } else if (filter === 'tko') {
+        titleText = 'Вывоз ТКО (80,53 м²)';
+        subText = 'сумма в рублях';
+        datasets = [{
+          label: 'Вывоз ТКО (₽)',
+          data: sortedAsc.map(b => b.services.tko?.sum || 0),
+          backgroundColor: '#E06D53',
+          borderRadius: 10,
+          barThickness: 26
+        }];
+        stripHtml = `
+          <div class="bg-cream p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Площадь расчёта</div>
+            <div class="text-xs font-bold text-ink-800">80,53 м²</div>
+          </div>
+          <div class="bg-coral-50 p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Тариф в ноябре</div>
+            <div class="text-xs font-bold text-coral-600">7,44 ₽ / м²</div>
+          </div>
+        `;
+      } else if (filter === 'maintenance') {
+        titleText = 'Членский взнос на содержание';
+        subText = 'сумма в рублях';
+        datasets = [{
+          label: 'Содержание (₽)',
+          data: sortedAsc.map(b => b.services.maintenance?.sum || 0),
+          backgroundColor: '#6C63B5',
+          borderRadius: 10,
+          barThickness: 26
+        }];
+        stripHtml = `
+          <div class="bg-lavender-50 p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Тариф</div>
+            <div class="text-xs font-bold text-lavender-600">85,00 ₽ / м² (стабильно)</div>
+          </div>
+          <div class="bg-cream p-2 rounded-xl">
+            <div class="text-[10px] text-ink-600">Ежемесячный платёж</div>
+            <div class="text-xs font-bold text-ink-800">6 845,05 ₽</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('chart-title').textContent = titleText;
+      document.getElementById('chart-subtitle').textContent = subText;
+      document.getElementById('resource-summary-strip').innerHTML = stripHtml;
+
+      activeChart = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: datasets.length > 1,
+              position: 'bottom',
+              labels: { boxWidth: 10, font: { size: 11, family: 'Inter' } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => `${context.dataset.label}: ${formatMoney(context.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: filter === 'grand_total' || filter === 'ee' || filter === 'water',
+              grid: { display: false },
+              ticks: { font: { size: 11, family: 'Inter' }, color: '#525B6C' }
+            },
+            y: {
+              stacked: filter === 'grand_total' || filter === 'ee' || filter === 'water',
+              beginAtZero: true,
+              grid: { color: 'rgba(0,0,0,0.04)' },
+              ticks: {
+                font: { size: 10, family: 'Inter' },
+                color: '#8C95A6',
+                callback: (val) => val >= 1000 ? (val / 1000) + 'k' : val
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 10. ВКЛАДКА 4: НАСТРОЙКИ, ШАБЛОНЫ ПОДПИСОК, СПИСОК КАРТ И БЭКАП
+     * =========================================================================
+     */
+    function renderSettingsTab(container) {
+      const cardsListHtml = appState.cards.map((card, idx) => `
+        <div class="flex items-center justify-between bg-cream/80 px-3 py-2 rounded-xl">
+          <span class="text-xs font-semibold text-ink-800">💳 ${escapeHtml(card)}</span>
+          <button onclick="removeCard(${idx})" class="text-xs text-coral-600 font-bold px-2 py-0.5 hover:bg-coral-50 rounded-lg">✕</button>
+        </div>
+      `).join('');
+
+      const subsTemplatesHtml = appState.subscriptions.map((sub, idx) => `
+        <div class="flex items-center justify-between bg-cream/80 px-3 py-2 rounded-xl">
+          <div>
+            <div class="text-xs font-semibold text-ink-800">📺 ${escapeHtml(sub.name)}</div>
+            <div class="text-[10px] text-ink-500">${formatMoney(sub.amount)} / мес. ${sub.hasCashback ? `· кэшбэк ${sub.cashbackPercent}%` : ''} ${sub.card ? '· ' + escapeHtml(sub.card) : ''}</div>
+          </div>
+          <button onclick="removeSubTemplate(${idx})" class="text-xs text-coral-600 font-bold px-2 py-0.5 hover:bg-coral-50 rounded-lg">✕</button>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="animate-in space-y-4">
+          <!-- Инструкция PWA -->
+          <div class="bg-gradient-to-r from-mint-100/80 to-lavender-100/80 rounded-card p-4 shadow-soft border border-white">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-ink-800">📲 Установка на телефон</h3>
+            <p class="text-xs text-ink-700 mt-1.5 leading-relaxed">
+              Нажмите <strong>«Поделиться»</strong> (iPhone) или <strong>«Меню ⋮»</strong> (Android) в браузере и выберите <strong>«На экран Домой» / «Установить приложение»</strong> — иконка появится рядом с обычными программами.
+            </p>
+          </div>
+
+          <!-- Шаблоны регулярных ТВ-подписок -->
+          <div class="bg-white rounded-card p-4 shadow-soft space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-ink-800">📺 Мои шаблоны ТВ-подписок</h3>
+              <p class="text-xs text-ink-400">Чтобы отмечать списания за месяц в одно нажатие</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <input type="text" id="new-sub-tpl-name" placeholder="Сервис (Кинопоиск)" class="col-span-2 bg-cream/70 border border-black/10 rounded-xl px-3 py-2 text-xs text-ink-800" />
+              <input type="number" step="1" id="new-sub-tpl-amount" placeholder="Сумма ₽" class="bg-cream/70 border border-black/10 rounded-xl px-2.5 py-2 text-xs font-bold text-ink-800" />
+            </div>
+            <div class="flex items-center justify-between">
+              <label class="inline-flex items-center gap-1.5 text-xs text-ink-700 cursor-pointer">
+                <input type="checkbox" id="new-sub-tpl-cb" class="accent-mint-500 w-4 h-4" />
+                <span>Кэшбэк по шаблону (%):</span>
+              </label>
+              <input type="number" step="0.1" id="new-sub-tpl-cb-pct" value="5" class="w-16 bg-cream/70 border border-black/10 rounded-lg px-2 py-1 text-xs font-bold text-center" />
+            </div>
+            <button onclick="addSubTemplate()" class="w-full bg-coral-500 text-white text-xs font-semibold py-2 rounded-xl">
+              + Добавить шаблон подписки
+            </button>
+
+            <div class="space-y-1.5">
+              ${subsTemplatesHtml}
+            </div>
+          </div>
+
+          <!-- Редактирование банковских карт -->
+          <div class="bg-white rounded-card p-4 shadow-soft space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-ink-800">Мои банковские карты</h3>
+              <p class="text-xs text-ink-400">Используются для быстрого выбора при отметке оплаты</p>
+            </div>
+
+            <div class="flex gap-2">
+              <input type="text" id="new-card-name" placeholder="Например: Т-Банк (кэшбэк 5%)" class="flex-1 bg-cream/70 border border-black/10 rounded-xl px-3 py-2 text-xs text-ink-800 focus:outline-none focus:border-mint-500" />
+              <button onclick="addNewCard()" class="bg-mint-500 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-xs">
+                Добавить
+              </button>
+            </div>
+
+            <div class="space-y-1.5 max-h-56 overflow-y-auto">
+              ${cardsListHtml}
+            </div>
+          </div>
+
+          <!-- Резервное копирование (JSON) -->
+          <div class="bg-white rounded-card p-4 shadow-soft space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-ink-800">Резервная копия базы</h3>
+              <p class="text-xs text-ink-400">Все данные хранятся в памяти устройства. Сохраняйте копию при смене телефона.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="exportJsonBackup()" class="bg-lavender-500 hover:bg-lavender-600 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-1.5">
+                <span>⬇ Скачать JSON</span>
+              </button>
+
+              <label class="bg-cream hover:bg-gray-200/70 text-ink-800 text-xs font-semibold py-2.5 px-3 rounded-xl cursor-pointer flex items-center justify-center gap-1.5 border border-black/10">
+                <span>⬆ Загрузить JSON</span>
+                <input type="file" accept=".json" class="hidden" onchange="handleBackupUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Реквизиты объекта -->
+          <div class="bg-white rounded-card p-4 shadow-soft text-xs text-ink-600 space-y-1">
+            <div class="font-bold text-ink-800 mb-1">Реквизиты плательщика</div>
+            <div><strong>Получатель:</strong> ПУЭСК «ПАРК АПРЕЛЬ»</div>
+            <div><strong>Адрес:</strong> г. Апрелевка, ул. Парк Апрель, д. 20, кв. 4</div>
+            <div><strong>Лицевой счёт:</strong> 120040 · <strong>Площадь:</strong> 80,53 м²</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addSubTemplate() {
+      const name = document.getElementById('new-sub-tpl-name').value.trim();
+      const amount = parseFloat(document.getElementById('new-sub-tpl-amount').value);
+      const hasCashback = document.getElementById('new-sub-tpl-cb').checked;
+      const cashbackPercent = hasCashback ? (parseFloat(document.getElementById('new-sub-tpl-cb-pct').value) || 0) : 0;
+      if (!name || !amount || amount <= 0) {
+        showToast('Введите название сервиса и сумму', '⚠️');
+        return;
+      }
+      appState.subscriptions.push({
+        id: 'sub-' + Date.now(),
+        name,
+        amount,
+        hasCashback,
+        cashbackPercent,
+        card: '',
+        active: true
+      });
+      saveState();
+      renderSettingsTab(document.getElementById('app-content'));
+      showToast('Шаблон подписки добавлен', '📺');
+    }
+
+    function removeSubTemplate(idx) {
+      appState.subscriptions.splice(idx, 1);
+      saveState();
+      renderSettingsTab(document.getElementById('app-content'));
+      showToast('Шаблон удалён', '🗑️');
+    }
+
+    function addNewCard() {
+      const input = document.getElementById('new-card-name');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!appState.cards.includes(val)) {
+        appState.cards.push(val);
+        saveState();
+        renderSettingsTab(document.getElementById('app-content'));
+        showToast('Карта добавлена в список', '💳');
+      } else {
+        showToast('Такая карта уже есть в списке', 'ℹ️');
+      }
+    }
+
+    function removeCard(idx) {
+      appState.cards.splice(idx, 1);
+      saveState();
+      renderSettingsTab(document.getElementById('app-content'));
+      showToast('Карта удалена', '🗑️');
+    }
+
+    function exportJsonBackup() {
+      const dateStamp = getTodayISO();
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        object: 'Парк Апрель, д.20, кв.4',
+        bills: appState.bills,
+        cards: appState.cards,
+        gasEntries: appState.gasEntries,
+        internetTopups: appState.internetTopups,
+        mobileTopups: appState.mobileTopups,
+        subscriptions: appState.subscriptions,
+        subPayments: appState.subPayments,
+        gasTariff: appState.gasTariff
+      }, null, 2);
+
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jkh-park-aprel-${dateStamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Резервная копия скачана', '💾');
+    }
+
+    async function handleBackupUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        importJsonData(text);
+        renderSettingsTab(document.getElementById('app-content'));
+      } catch (e) {
+        showToast('Ошибка чтения JSON-файла', '⚠️');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function importJsonData(jsonText) {
+      const data = JSON.parse(jsonText);
+      if (Array.isArray(data.bills)) {
+        appState.bills = data.bills;
+        if (Array.isArray(data.cards)) appState.cards = data.cards;
+        if (Array.isArray(data.gasEntries)) appState.gasEntries = data.gasEntries;
+        if (Array.isArray(data.internetTopups)) appState.internetTopups = data.internetTopups;
+        if (Array.isArray(data.mobileTopups)) appState.mobileTopups = data.mobileTopups;
+        if (Array.isArray(data.subscriptions)) appState.subscriptions = data.subscriptions;
+        if (Array.isArray(data.subPayments)) appState.subPayments = data.subPayments;
+        if (data.gasTariff !== undefined) appState.gasTariff = Number(data.gasTariff);
+        saveState();
+        showToast(`Загружено квитанций: ${data.bills.length}`, '✅');
+        switchTab('bills');
+      } else {
+        showToast('Неверный формат резервной копии', '⚠️');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Закрытие модального окна по клику на затемнённый фон
+    document.getElementById('detail-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'detail-modal') closeBillModal();
+    });
+
+    // Запуск приложения после загрузки окна
+    window.onload = function () {
+      if (window.__deferredInstallPrompt) {
+        const installBtn = document.getElementById('pwa-install-btn');
+        if (installBtn) installBtn.classList.remove('hidden');
+      }
+      loadState();
+      updateHeaderStatus();
+      switchTab('bills');
+    };
+  </script>
+</body>
+</html>
